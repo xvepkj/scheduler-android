@@ -29,6 +29,7 @@ class MainActivity : AppCompatActivity() {
 
   private lateinit var appBarConfiguration: AppBarConfiguration
   private lateinit var drawerLayout: DrawerLayout
+  private var introOpen = false
 
   // Android 13+: ask once for permission to show event reminders
   private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
@@ -72,12 +73,14 @@ class MainActivity : AppCompatActivity() {
 
     Paper.init(applicationContext)
     if (!Paper.book().contains("initialized")) {
+      introOpen = true // ask for notifications only after the intro is closed
       startActivity(Intent(applicationContext, SchedulerIntro::class.java))
     }
   }
 
   override fun onResume() {
     super.onResume()
+    if (introOpen) { introOpen = false; return }
     // After the intro (first run) or on later launches: ask once for notification permission
     if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && Paper.book().contains("initialized")
       && !Paper.book().contains("notifAsked") && Notifications.needsPermission(this)) {

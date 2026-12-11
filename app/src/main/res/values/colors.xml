@@ -13,10 +13,10 @@
     <color name="white">#FFFFFFFF</color>
     <color name="colorWhite">#FFFFFF</color>
 
-    <color name="daySelected">@color/light_pink</color>
-    <color name="daySelectedTextColor">@android:color/white</color>
-    <color name="dayDeselected">#3D3D3D</color>
-    <color name="dayDeselectedTextColor">@android:color/white</color>
+    <color name="daySelected">@color/m3_primary</color>
+    <color name="daySelectedTextColor">@color/m3_onPrimary</color>
+    <color name="dayDeselected">@color/m3_surfaceContainerHighest</color>
+    <color name="dayDeselectedTextColor">@color/m3_onSurface</color>
 
     //colors for tags
     <color name="WeldonBlue">#8092AD</color>

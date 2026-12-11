@@ -42,6 +42,13 @@ class Date (val day: Int, val month: Int, val year: Int){
     return Date(cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR))
   }
 
+  /** Midnight UTC of this date, the format MaterialDatePicker uses. */
+  fun toUtcMillis(): Long {
+    val c = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+    c.clear(); c.set(year, month - 1, day)
+    return c.timeInMillis
+  }
+
   /** e.g. "Friday, 11 December 2026" in the phone's language. */
   fun longLabel(): String =
     java.text.SimpleDateFormat("EEEE, d MMMM yyyy", java.util.Locale.getDefault()).format(getCalendar().time)
@@ -72,6 +79,12 @@ class Date (val day: Int, val month: Int, val year: Int){
       val diff = abs(t1 - t2)
       assert(diff % millisInDay == 0L) // for local testing only
       return (diff / millisInDay).toInt()
+    }
+
+    fun fromUtcMillis(ms: Long): Date {
+      val c = Calendar.getInstance(java.util.TimeZone.getTimeZone("UTC"))
+      c.timeInMillis = ms
+      return Date(c.get(Calendar.DAY_OF_MONTH), c.get(Calendar.MONTH) + 1, c.get(Calendar.YEAR))
     }
 
     fun current(): Date {

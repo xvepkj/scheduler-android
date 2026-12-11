@@ -42,7 +42,7 @@ class AlarmReceiver : BroadcastReceiver()  {
       .setSmallIcon(R.drawable.ic_baseline_access_time_filled_24)
       .setColor(ContextCompat.getColor(context, R.color.dark_pink))
       .setContentTitle(eventArray?.get(0))
-      .setContentText(eventArray?.get(1) + "       " +eventArray?.get(2))
+      .setContentText("${eventArray?.get(1)} – ${eventArray?.get(2)}")
       .setContentIntent(contentPendingIntent)
       .setPriority(NotificationCompat.PRIORITY_HIGH)
       .setAutoCancel(true)

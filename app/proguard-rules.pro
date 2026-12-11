@@ -19,3 +19,17 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 #-renamesourcefileattribute SourceFile
+# --- Scheduler 2.0 ---
+# Paper DB stores our model classes with Kryo (reflection on field names).
+# Renaming or removing them would make old saved data unreadable after an update.
+-keep class com.xve.scheduler.core.** { *; }
+-keepclassmembers class com.xve.scheduler.core.** { *; }
+-keep class io.paperdb.** { *; }
+-keep class com.esotericsoftware.** { *; }
+-keep class de.javakaffee.kryoserializers.** { *; }
+-keep class org.objenesis.** { *; }
+-dontwarn com.esotericsoftware.**
+-dontwarn org.objenesis.**
+-dontwarn sun.misc.Unsafe
+-dontwarn java.beans.**
+-keepattributes Signature,*Annotation*,InnerClasses,EnclosingMethod

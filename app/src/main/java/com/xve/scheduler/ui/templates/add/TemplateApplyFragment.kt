@@ -147,17 +147,16 @@ class TemplateApplyFragment : Fragment() {
     }
 
     customAddDateButton.setOnClickListener {
-      val datePicker = context?.let { DatePickerDialog(it,R.style.DialogTheme) }
-      datePicker?.setOnDateSetListener { _, year, month, day ->
-        val d = Date(day, month + 1, year)
-        viewModel.customDatesList.add(d)
+      val picker = com.google.android.material.datepicker.MaterialDatePicker.Builder.datePicker()
+        .setTitleText("Add a date")
+        .setSelection(Date.current().toUtcMillis())
+        .build()
+      picker.addOnPositiveButtonClickListener { ms ->
+        val d = Date.fromUtcMillis(ms)
+        if (viewModel.customDatesList.none { it == d }) viewModel.customDatesList.add(d)
         refreshCustomDatesList()
       }
-      datePicker?.show()
-      datePicker?.getButton(DatePickerDialog.BUTTON_POSITIVE)!!
-        .setTextColor(ContextCompat.getColor(requireActivity(), R.color.dark_pink))
-      datePicker?.getButton(DatePickerDialog.BUTTON_NEGATIVE)!!
-        .setTextColor(ContextCompat.getColor(requireActivity(), R.color.dark_pink))
+      picker.show(childFragmentManager, "date")
     }
 
     return root

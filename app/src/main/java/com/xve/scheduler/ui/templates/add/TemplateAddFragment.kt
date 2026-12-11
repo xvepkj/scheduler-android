@@ -49,12 +49,12 @@ class TemplateAddFragment : Fragment() {
   ): View? {
     _binding = TemplateAddFragmentBinding.inflate(inflater, container, false)
     if(TemplateFragment.TemplateEdit) {
-      (activity as MainActivity?)?.supportActionBar?.title = "Edit Template"
+      (activity as MainActivity?)?.supportActionBar?.title = "Edit template"
       binding.templateEditFinish.visibility= VISIBLE
       binding.templateAddFinish.visibility = GONE
     }
     else {
-      (activity as MainActivity?)?.supportActionBar?.title = "New Template"
+      (activity as MainActivity?)?.supportActionBar?.title = "New template"
       binding.templateEditFinish.visibility= GONE
       binding.templateAddFinish.visibility = VISIBLE
     }

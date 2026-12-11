@@ -15,33 +15,45 @@ class SchedulerIntro : AppIntro2() {
         // Call addSlide passing your Fragments.
         // You can use AppIntroFragment to use a pre-built fragment
         addSlide(
-            AppIntroFragment.newInstance(
-            title = "Welcome!",
-            description = "Plan your day, keep to it, and see where your time goes.",
-             imageDrawable = R.drawable.clock_image,
-             backgroundDrawable = R.drawable.intro_screen1
-        ))
+            AppIntroFragment.createInstance(
+                title = "Welcome!",
+                description = "Plan your day, keep to it, and see where your time goes.",
+                imageDrawable = R.drawable.clock_image,
+                backgroundColorRes = R.color.m3_surfaceContainer,
+                titleColorRes = R.color.m3_onSurface,
+                descriptionColorRes = R.color.m3_onSurfaceVariant
+            ))
         addSlide(
-            AppIntroFragment.newInstance(
-                title = "Add Events",
+            AppIntroFragment.createInstance(
+                title = "Add events",
                 description = "Untracked events are just plans. Tracked ones get a checkbox, logged ones a progress %. Group them with tags.",
-                imageDrawable = R.drawable.add_event,
-                backgroundDrawable = R.drawable.intro_screen2
+                imageDrawable = R.drawable.intro_events,
+                backgroundColorRes = R.color.m3_surfaceContainer,
+                titleColorRes = R.color.m3_onSurface,
+                descriptionColorRes = R.color.m3_onSurfaceVariant
             ))
         addSlide(
-            AppIntroFragment.newInstance(
-                title = "Add Templates",
+            AppIntroFragment.createInstance(
+                title = "Templates",
                 description = "A template is a set of events, like your workday. Apply it to repeat on chosen days.",
-                imageDrawable = R.drawable.template,
-                backgroundDrawable = R.drawable.intro_screen1
+                imageDrawable = R.drawable.intro_templates,
+                backgroundColorRes = R.color.m3_surfaceContainer,
+                titleColorRes = R.color.m3_onSurface,
+                descriptionColorRes = R.color.m3_onSurfaceVariant
             ))
         addSlide(
-            AppIntroFragment.newInstance(
-                title = "Active Templates",
+            AppIntroFragment.createInstance(
+                title = "Active templates",
                 description = "See and remove applied templates any time from the Templates screen.",
-                imageDrawable = R.drawable.active_templates,
-                backgroundDrawable = R.drawable.intro_screen2
+                imageDrawable = R.drawable.intro_active,
+                backgroundColorRes = R.color.m3_surfaceContainer,
+                titleColorRes = R.color.m3_onSurface,
+                descriptionColorRes = R.color.m3_onSurfaceVariant
             ))
+        setIndicatorColor(
+            selectedIndicatorColor = getColor(R.color.m3_primary),
+            unselectedIndicatorColor = getColor(R.color.m3_outlineVariant))
+        setNextArrowColor(getColor(R.color.m3_primary))
     }
 
     override fun onSkipPressed(currentFragment: Fragment?) {

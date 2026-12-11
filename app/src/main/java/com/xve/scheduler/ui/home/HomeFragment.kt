@@ -1,6 +1,5 @@
 package com.xve.scheduler.ui.home
 
-import android.app.DatePickerDialog
 import android.os.Bundle
 import android.view.LayoutInflater
 import android.view.Menu
@@ -17,6 +16,7 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
 import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.datepicker.MaterialDatePicker
 import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.xve.scheduler.MainActivity
 import com.xve.scheduler.R
@@ -92,10 +92,12 @@ class HomeFragment : Fragment() {
   }
 
   private fun openDatePicker() {
-    val d = selecteddate
-    DatePickerDialog(requireContext(), R.style.DialogTheme, { _, year, month, day ->
-      loadSchedule(Date(day, month + 1, year))
-    }, d.year, d.month - 1, d.day).show()
+    val picker = MaterialDatePicker.Builder.datePicker()
+      .setTitleText("Go to date")
+      .setSelection(selecteddate.toUtcMillis())
+      .build()
+    picker.addOnPositiveButtonClickListener { ms -> loadSchedule(Date.fromUtcMillis(ms)) }
+    picker.show(childFragmentManager, "date")
   }
 
   fun loadSchedule(d: Date) {
