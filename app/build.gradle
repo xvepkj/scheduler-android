@@ -35,8 +35,8 @@ android {
 
     buildTypes {
         release {
-            minifyEnabled = true        // R8 shrinks + obfuscates: smaller download
-            shrinkResources = true
+            minifyEnabled = false       // OFF: R8 breaks Paper/Kryo reflection (old data unreadable, tested 2026-12-11)
+            shrinkResources = false
             proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
             if (keystoreProps['storeFile']) signingConfig = signingConfigs.release
         }
