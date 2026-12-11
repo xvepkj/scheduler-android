@@ -1,8 +1,14 @@
 <resources>
     <string name="app_name">Scheduler</string>
     <string name="default_channel_id">channel</string>
-    <!-- TODO: Remove or change this placeholder text -->
     <string name="hello_blank_fragment">Hello blank fragment</string>
+    <string name="drawer_tagline">Plan your day, track your time</string>
+    <string name="home_empty_title">Nothing planned for this day</string>
+    <string name="home_empty_body">Tap + to add an event, or apply a template from Templates.</string>
+    <string name="add_event">Add event</string>
+    <string name="prev_day">Previous day</string>
+    <string name="next_day">Next day</string>
+    <string name="notif_permission_why">Scheduler needs notification permission to remind you when an event starts.</string>
     <string name="app_description">The app was designed to increase the productivity of the user
-    and help him/her maintain their schedule.</string>
+    and help you keep to your schedule.</string>
 </resources>

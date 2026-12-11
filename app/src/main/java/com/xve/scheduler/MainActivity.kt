@@ -1,11 +1,17 @@
 package com.xve.scheduler
 
+import android.Manifest
 import android.content.Intent
+import android.os.Build
 import android.os.Bundle
-import android.view.Menu
+import androidx.activity.OnBackPressedCallback
+import androidx.activity.enableEdgeToEdge
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
-import androidx.appcompat.widget.Toolbar
 import androidx.core.view.GravityCompat
+import androidx.core.view.ViewCompat
+import androidx.core.view.WindowInsetsCompat
+import androidx.core.view.updatePadding
 import androidx.drawerlayout.widget.DrawerLayout
 import androidx.navigation.findNavController
 import androidx.navigation.fragment.NavHostFragment
@@ -13,66 +19,75 @@ import androidx.navigation.ui.AppBarConfiguration
 import androidx.navigation.ui.navigateUp
 import androidx.navigation.ui.setupActionBarWithNavController
 import androidx.navigation.ui.setupWithNavController
-import com.xve.scheduler.intro.SchedulerIntro
+import com.google.android.material.appbar.MaterialToolbar
 import com.google.android.material.navigation.NavigationView
+import com.xve.scheduler.intro.SchedulerIntro
+import com.xve.scheduler.util.Notifications
 import io.paperdb.Paper
-
 
 class MainActivity : AppCompatActivity() {
 
   private lateinit var appBarConfiguration: AppBarConfiguration
   private lateinit var drawerLayout: DrawerLayout
 
+  // Android 13+: ask once for permission to show event reminders
+  private val notifPermission = registerForActivityResult(ActivityResultContracts.RequestPermission()) { }
+
   override fun onCreate(savedInstanceState: Bundle?) {
+    enableEdgeToEdge() // draw behind system bars (Android 15+ does this anyway); insets handled below
     super.onCreate(savedInstanceState)
     setContentView(R.layout.activity_main)
-    val toolbar: Toolbar = findViewById(R.id.toolbar)
+    val toolbar: MaterialToolbar = findViewById(R.id.toolbar)
     setSupportActionBar(toolbar)
     drawerLayout = findViewById(R.id.drawer_layout)
     val navView: NavigationView = findViewById(R.id.nav_view)
 
-    // Get nav controller
-    val navHostFragment = supportFragmentManager
-      .findFragmentById(R.id.nav_host_fragment) as NavHostFragment
-    val navController = navHostFragment.navController
+    // Content must not hide under the gesture bar / 3-button bar
+    ViewCompat.setOnApplyWindowInsetsListener(findViewById(R.id.nav_host_fragment)) { v, insets ->
+      val bars = insets.getInsets(WindowInsetsCompat.Type.systemBars() or WindowInsetsCompat.Type.displayCutout())
+      v.updatePadding(left = bars.left, right = bars.right, bottom = bars.bottom)
+      insets
+    }
 
-    // Passing each menu ID as a set of Ids because each
-    // menu should be considered as top level destinations.
+    val navHostFragment = supportFragmentManager.findFragmentById(R.id.nav_host_fragment) as NavHostFragment
+    val navController = navHostFragment.navController
     appBarConfiguration = AppBarConfiguration(
-      setOf(
-        R.id.settingsFragment,
-        R.id.homeFragment,
-        R.id.statisticsfragment,
-        R.id.templateFragment,
-        R.id.tagsFragment
-      ), drawerLayout
+      setOf(R.id.settingsFragment, R.id.homeFragment, R.id.statisticsfragment, R.id.templateFragment, R.id.tagsFragment),
+      drawerLayout
     )
     setupActionBarWithNavController(navController, appBarConfiguration)
     navView.setupWithNavController(navController)
 
-    // Initialize database
+    onBackPressedDispatcher.addCallback(this, object : OnBackPressedCallback(true) {
+      override fun handleOnBackPressed() {
+        if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
+          drawerLayout.closeDrawer(GravityCompat.START)
+        } else {
+          isEnabled = false
+          onBackPressedDispatcher.onBackPressed()
+          isEnabled = true
+        }
+      }
+    })
+
     Paper.init(applicationContext)
     if (!Paper.book().contains("initialized")) {
-      val i = Intent(applicationContext, SchedulerIntro::class.java)
-      startActivity(i)
+      startActivity(Intent(applicationContext, SchedulerIntro::class.java))
     }
   }
 
-  override fun onCreateOptionsMenu(menu: Menu): Boolean {
-    // Inflate the menu; this adds items to the action bar if it is present.
-    menuInflater.inflate(R.menu.common, menu)
-    return true
+  override fun onResume() {
+    super.onResume()
+    // After the intro (first run) or on later launches: ask once for notification permission
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU && Paper.book().contains("initialized")
+      && !Paper.book().contains("notifAsked") && Notifications.needsPermission(this)) {
+      Paper.book().write("notifAsked", true)
+      notifPermission.launch(Manifest.permission.POST_NOTIFICATIONS)
+    }
   }
 
   override fun onSupportNavigateUp(): Boolean {
     val navController = findNavController(R.id.nav_host_fragment)
     return navController.navigateUp(appBarConfiguration) || super.onSupportNavigateUp()
-  }
-  override fun onBackPressed() {
-    if (drawerLayout.isDrawerOpen(GravityCompat.START)) {
-      drawerLayout.closeDrawer(GravityCompat.START)
-    } else {
-      super.onBackPressed()
-    }
   }
 }

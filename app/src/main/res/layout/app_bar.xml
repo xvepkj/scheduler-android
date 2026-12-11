@@ -11,17 +11,15 @@
         android:id="@+id/appBarLayout"
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:theme="@style/Theme.Scheduler.AppBarOverlay">
+        android:fitsSystemWindows="true"
+        app:liftOnScroll="true">
 
-        <androidx.appcompat.widget.Toolbar
+        <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
-            android:background="@color/dark_pink"
-            app:popupTheme="@style/Theme.Scheduler.PopupOverlay" />
-
+            app:titleTextAppearance="@style/TextAppearance.Scheduler.ToolbarTitle" />
     </com.google.android.material.appbar.AppBarLayout>
 
     <include layout="@layout/content_main"/>
-
 </androidx.coordinatorlayout.widget.CoordinatorLayout>

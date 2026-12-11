@@ -2,6 +2,7 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.xve.scheduler">
     <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
+    <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
     <uses-permission android:name="android.permission.SCHEDULE_EXACT_ALARM" />
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
     <application
@@ -27,13 +28,13 @@
             android:enabled="true"
             android:exported="false" />
         <activity android:name="com.xve.scheduler.intro.SchedulerIntro"
-            android:label="My Custom AppIntro"
-            android:theme = "@style/Theme.AppCompat.NoActionBar"/>
+            android:label="@string/app_name"
+            android:theme="@style/Theme.Scheduler.Intro"/>
         <activity
             android:name="com.xve.scheduler.MainActivity"
             android:exported="true"
             android:theme="@style/Theme.Scheduler.NoActionBar"
-            android:windowSoftInputMode="adjustNothing">
+            android:windowSoftInputMode="adjustResize">
             <intent-filter>
                 <action android:name="android.intent.action.MAIN" />
 

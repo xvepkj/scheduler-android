@@ -1,0 +1,34 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Material 3 palette built from the app's original brand colour #9D8882 (warm rose-brown). -->
+<resources>
+    <color name="m3_primary">#7B5A52</color>
+    <color name="m3_onPrimary">#FFFFFF</color>
+    <color name="m3_primaryContainer">#FFDBD2</color>
+    <color name="m3_onPrimaryContainer">#2E1510</color>
+    <color name="m3_secondary">#725A54</color>
+    <color name="m3_onSecondary">#FFFFFF</color>
+    <color name="m3_secondaryContainer">#FDDCD4</color>
+    <color name="m3_onSecondaryContainer">#2A1712</color>
+    <color name="m3_tertiary">#6B5E2F</color>
+    <color name="m3_onTertiary">#FFFFFF</color>
+    <color name="m3_tertiaryContainer">#F4E2A7</color>
+    <color name="m3_onTertiaryContainer">#231B00</color>
+    <color name="m3_error">#BA1A1A</color>
+    <color name="m3_onError">#FFFFFF</color>
+    <color name="m3_errorContainer">#FFDAD6</color>
+    <color name="m3_onErrorContainer">#410002</color>
+    <color name="m3_surface">#FFF8F6</color>
+    <color name="m3_onSurface">#231918</color>
+    <color name="m3_surfaceVariant">#F5DDD8</color>
+    <color name="m3_onSurfaceVariant">#534341</color>
+    <color name="m3_outline">#857370</color>
+    <color name="m3_outlineVariant">#D8C2BD</color>
+    <color name="m3_surfaceContainerLowest">#FFFFFF</color>
+    <color name="m3_surfaceContainerLow">#FFF0ED</color>
+    <color name="m3_surfaceContainer">#FCEAE6</color>
+    <color name="m3_surfaceContainerHigh">#F6E4E0</color>
+    <color name="m3_surfaceContainerHighest">#F0DFDA</color>
+    <color name="m3_inverseSurface">#392E2C</color>
+    <color name="m3_inverseOnSurface">#FFEDE9</color>
+    <color name="m3_inversePrimary">#EBBDB2</color>
+</resources>

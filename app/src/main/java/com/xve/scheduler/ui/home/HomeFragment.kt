@@ -1,27 +1,23 @@
 package com.xve.scheduler.ui.home
 
-import android.annotation.SuppressLint
 import android.app.DatePickerDialog
-import android.app.NotificationChannel
-import android.app.NotificationManager
-import android.graphics.Color
-import android.graphics.PorterDuff
-import android.os.Build
 import android.os.Bundle
-import android.util.Log
-import android.view.*
-import android.view.View.GONE
-import android.view.View.VISIBLE
-import android.widget.CheckBox
-import android.widget.ImageButton
+import android.view.LayoutInflater
+import android.view.Menu
+import android.view.MenuInflater
+import android.view.MenuItem
+import android.view.View
+import android.view.ViewGroup
+import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
-import androidx.annotation.RequiresApi
-import androidx.core.content.ContextCompat
+import androidx.core.view.MenuProvider
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.Observer
+import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.checkbox.MaterialCheckBox
+import com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
 import com.xve.scheduler.MainActivity
 import com.xve.scheduler.R
 import com.xve.scheduler.core.Date
@@ -29,190 +25,146 @@ import com.xve.scheduler.core.EventType
 import com.xve.scheduler.core.ScheduledEvent
 import com.xve.scheduler.ui.logger.LoggerViewModel
 import com.xve.scheduler.ui.tags.TagsViewModel
-import com.google.android.material.floatingactionbutton.FloatingActionButton
+import com.xve.scheduler.util.Notifications
 
 class HomeFragment : Fragment() {
 
   companion object {
     fun newInstance() = HomeFragment()
-    var fromhome : Boolean = false
-    var customToFuture : Boolean = false
-    var selecteddate : Date = Date.current()
+    var fromhome: Boolean = false
+    var customToFuture: Boolean = false
+    var selecteddate: Date = Date.current()
   }
 
   private lateinit var viewModel: HomeViewModel
-
-  // For obtaining tag info
   private lateinit var tagsViewModel: TagsViewModel
-
-  private lateinit var linearLayout: LinearLayout
-  private lateinit var addcustomevent : FloatingActionButton
   private lateinit var loggerViewModel: LoggerViewModel
 
-  override fun onCreateView(
-          inflater: LayoutInflater, container: ViewGroup?,
-          savedInstanceState: Bundle?
-  ): View? {
+  private lateinit var linearLayout: LinearLayout
+  private lateinit var emptyView: View
+  private lateinit var dayTitle: TextView
+  private lateinit var daySubtitle: TextView
+
+  override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
     val root = inflater.inflate(R.layout.home_fragment, container, false)
-
-    // Initialize UI elements
     linearLayout = root.findViewById(R.id.homeLinearLayout)
+    emptyView = root.findViewById(R.id.home_empty)
+    dayTitle = root.findViewById(R.id.day_title)
+    daySubtitle = root.findViewById(R.id.day_subtitle)
 
-    setHasOptionsMenu(true)
-    (activity as MainActivity?)?.supportActionBar?.title = "Hello"
+    viewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]
+    loggerViewModel = ViewModelProvider(requireActivity())[LoggerViewModel::class.java]
+    tagsViewModel = ViewModelProvider(requireActivity())[TagsViewModel::class.java]
 
-    // viewModel related stuff
-    viewModel = ViewModelProvider(requireActivity()).get(HomeViewModel::class.java)
-    loggerViewModel = ViewModelProvider(requireActivity()).get(LoggerViewModel::class.java)
-    tagsViewModel = ViewModelProvider(requireActivity()).get(TagsViewModel::class.java)
+    viewModel.schedule.observe(viewLifecycleOwner) { schedule -> loadScheduleToUI(schedule) }
 
-    viewModel.schedule.observe(viewLifecycleOwner, Observer<List<ScheduledEvent>> { schedule -> loadScheduleToUI(schedule) })
-    if(customToFuture) {
-      loadSchedule(selecteddate)
+    if (customToFuture) {
       customToFuture = false
-    }
-    else {
-      loadSchedule(Date.current())
+    } else {
       selecteddate = Date.current()
     }
-    addcustomevent = root.findViewById(R.id.addcustomevent)
-    addcustomevent.setOnClickListener{
+    loadSchedule(selecteddate)
+
+    // Day switcher
+    root.findViewById<Button>(R.id.prev_day).setOnClickListener { loadSchedule(selecteddate.plusDays(-1)) }
+    root.findViewById<Button>(R.id.next_day).setOnClickListener { loadSchedule(selecteddate.plusDays(1)) }
+    root.findViewById<View>(R.id.day_label_box).setOnClickListener { openDatePicker() }
+
+    root.findViewById<ExtendedFloatingActionButton>(R.id.addcustomevent).setOnClickListener {
       fromhome = true
-      if(selecteddate!= Date.current())
-        customToFuture = true
+      if (selecteddate != Date.current()) customToFuture = true
       findNavController().navigate(R.id.action_homeFragment_to_eventAddFragment)
     }
-    createChannel(getString(R.string.default_channel_id), "channelName")
-
+    Notifications.createChannel(requireContext())
     return root
   }
 
-  override fun onActivityCreated(savedInstanceState: Bundle?) {
-    super.onActivityCreated(savedInstanceState)
-    // TODO: Use the ViewModel
-
-  }
-
-  @RequiresApi(Build.VERSION_CODES.N)
-  override fun onOptionsItemSelected(item: MenuItem): Boolean {
-    return when (item.itemId) {
-      R.id.calendar -> {
-        val datePicker = context?.let { DatePickerDialog(it,R.style.DialogTheme) }
-        datePicker?.setOnDateSetListener { _, year, month, day ->
-          val d = Date(day, month + 1, year)
-          selecteddate = d
-          loadSchedule(d)
-        }
-        datePicker?.show()
-        datePicker?.getButton(DatePickerDialog.BUTTON_POSITIVE)!!
-          .setTextColor(ContextCompat.getColor(requireActivity(), R.color.dark_pink))
-        datePicker?.getButton(DatePickerDialog.BUTTON_NEGATIVE)!!
-          .setTextColor(ContextCompat.getColor(requireActivity(), R.color.dark_pink))
-        true
+  override fun onViewCreated(view: View, savedInstanceState: Bundle?) {
+    super.onViewCreated(view, savedInstanceState)
+    // Toolbar calendar button (MenuProvider replaces the deprecated setHasOptionsMenu)
+    requireActivity().addMenuProvider(object : MenuProvider {
+      override fun onCreateMenu(menu: Menu, menuInflater: MenuInflater) = menuInflater.inflate(R.menu.home_menu, menu)
+      override fun onMenuItemSelected(item: MenuItem): Boolean {
+        if (item.itemId == R.id.calendar) { openDatePicker(); return true }
+        return false
       }
-      else -> super.onOptionsItemSelected(item)
-    }
+    }, viewLifecycleOwner, Lifecycle.State.RESUMED)
   }
 
-  override fun onCreateOptionsMenu(menu: Menu, inflater: MenuInflater) {
-    // Inflate the menu; this adds items to the action bar if it is present.
-    inflater.inflate(R.menu.home_menu, menu)
+  private fun openDatePicker() {
+    val d = selecteddate
+    DatePickerDialog(requireContext(), R.style.DialogTheme, { _, year, month, day ->
+      loadSchedule(Date(day, month + 1, year))
+    }, d.year, d.month - 1, d.day).show()
   }
 
   fun loadSchedule(d: Date) {
-    (activity as MainActivity?)?.supportActionBar?.title = d.toString()
+    selecteddate = d
+    (activity as MainActivity?)?.supportActionBar?.title = getString(R.string.app_name)
+    dayTitle.text = d.relativeLabel()
+    daySubtitle.text = d.longLabel()
     viewModel.loadSchedule(d)
   }
 
-  // Load schedule to UI
-  @SuppressLint("NewApi")
-  fun loadScheduleToUI(schedule: List<ScheduledEvent>) {
+  private fun loadScheduleToUI(schedule: List<ScheduledEvent>) {
     linearLayout.removeAllViews()
+    emptyView.visibility = if (schedule.isEmpty()) View.VISIBLE else View.GONE
+    val isToday = selecteddate == Date.current()
     for (i in schedule.indices) {
       val event = schedule[i]
-      val view: View = layoutInflater.inflate(R.layout.event_home, null)
-      val eventname = view.findViewById<TextView>(R.id.eventdetails)
-      val starttime = view.findViewById<TextView>(R.id.starttime)
-      val endtime = view.findViewById<TextView>(R.id.endtime)
-      val crossbutton = view.findViewById<ImageButton>(R.id.removeevent)
-      val tracked_checkbutton = view.findViewById<CheckBox>(R.id.tracked_checkbox)
-      val log_progress_text = view.findViewById<TextView>(R.id.log_progress_text)
+      val view: View = layoutInflater.inflate(R.layout.event_home, linearLayout, false)
+      val eventName = view.findViewById<TextView>(R.id.eventdetails)
+      val startTime = view.findViewById<TextView>(R.id.starttime)
+      val endTime = view.findViewById<TextView>(R.id.endtime)
+      val deleteButton = view.findViewById<Button>(R.id.removeevent)
+      val trackedCheck = view.findViewById<MaterialCheckBox>(R.id.tracked_checkbox)
+      val logProgress = view.findViewById<TextView>(R.id.log_progress_text)
+      val tagStripe = view.findViewById<View>(R.id.event_tag_color)
+      val tagName = view.findViewById<TextView>(R.id.event_tag_name)
 
-      // tag info if tracked/logged
-      val tagColor = view.findViewById<ImageButton>(R.id.event_tag_color)
-      tagColor.visibility = View.GONE
+      // Tag colour + name (tracked/logged events only, as before)
       if (event.eventType != EventType.UNTRACKED) {
-        tagColor.visibility = View.VISIBLE
         var tag = tagsViewModel.get(event.tagId)
         if (!tag.isActive) tag = tagsViewModel.get(0)
-        tagColor.setColorFilter(
-          tag.color,
-          PorterDuff.Mode.SRC_ATOP)
+        tagStripe.setBackgroundColor(tag.color)
+        tagName.text = "· ${tag.name}"
+        tagName.visibility = View.VISIBLE
       }
 
-      eventname.text = event.name
-      starttime.text = event.startTime.toString()
-      endtime.text = event.endTime.toString()
-      if(selecteddate!=Date.current() && event.index == -1)
-          crossbutton.visibility= GONE
-      if(event.eventType==EventType.TRACKED){
-        tracked_checkbutton.visibility = VISIBLE
-        if(selecteddate!=Date.current())
-          tracked_checkbutton.isEnabled=false
-      } else if (event.eventType == EventType.LOGGED) {
-        val number = (event.log_progress*100.0)
-        val number3digits:Double = String.format("%.3f", number).toDouble()
-        val number2digits:Double = String.format("%.2f", number3digits).toDouble()
-        val solution: Int = String.format("%.1f", number2digits).toDouble().toInt()
-        log_progress_text.visibility = VISIBLE
-        if(selecteddate!=Date.current())
-          log_progress_text.isEnabled=false
-        log_progress_text.text = "$solution%"
+      eventName.text = event.name
+      startTime.text = event.startTime.toString()
+      endTime.text = event.endTime.toString()
+
+      // Template events on other days can't be removed one by one (same rule as before)
+      if (!isToday && event.index == -1) deleteButton.visibility = View.GONE
+
+      when (event.eventType) {
+        EventType.TRACKED -> {
+          trackedCheck.visibility = View.VISIBLE
+          trackedCheck.isEnabled = isToday
+        }
+        EventType.LOGGED -> {
+          logProgress.visibility = View.VISIBLE
+          logProgress.isEnabled = isToday
+          logProgress.text = "${kotlin.math.round(event.log_progress * 100.0).toInt()}%"
+        }
+        else -> {}
       }
-      tracked_checkbutton.isChecked = event.completed==1
-      tracked_checkbutton.setOnClickListener {
-        Log.d("DBG",tracked_checkbutton.isChecked.toString())
-        viewModel.updateEvent(i,if(tracked_checkbutton.isChecked) 1 else 0)
+      trackedCheck.isChecked = event.completed == 1
+      trackedCheck.setOnClickListener {
+        viewModel.updateEvent(i, if (trackedCheck.isChecked) 1 else 0)
         loadSchedule(Date.current())
       }
-      log_progress_text.setOnClickListener {
+      logProgress.setOnClickListener {
         viewModel.logged_event_index = i
         findNavController().navigate(R.id.action_homeFragment_to_loggerFragment)
       }
-      crossbutton.setOnClickListener{
-          if(selecteddate == Date.current())
-            viewModel.removeEvent(i,selecteddate)
-          else
-            viewModel.removeEvent(event.index, selecteddate)
-          selecteddate= Date.current()
-          loadSchedule(Date.current())
+      deleteButton.setOnClickListener {
+        if (isToday) viewModel.removeEvent(i, selecteddate)
+        else viewModel.removeEvent(event.index, selecteddate)
+        loadSchedule(selecteddate) // stay on the same day (it used to jump back to today)
       }
       linearLayout.addView(view)
     }
   }
-
-  private fun createChannel(channelId: String, channelName: String) {
-    // TODO: Step 1.6 START create a channel
-    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-      val notificationChannel = NotificationChannel(
-              channelId,
-              channelName,
-              // TODO: Step 2.4 change importance
-              NotificationManager.IMPORTANCE_HIGH
-      )
-      // TODO: Step 2.6 disable badges for this channel
-
-      notificationChannel.enableLights(true)
-      notificationChannel.lightColor = Color.RED
-      notificationChannel.enableVibration(true)
-      notificationChannel.description = "Schedule Stuff"
-
-      val notificationManager = requireActivity().getSystemService(
-              NotificationManager::class.java
-      )
-      notificationManager.createNotificationChannel(notificationChannel)
-    }
-    // TODO: Step 1.6 END create channel
-  }
-
 }

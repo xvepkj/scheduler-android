@@ -29,10 +29,32 @@ class Date (val day: Int, val month: Int, val year: Int){
     val cal = Calendar.getInstance()
     cal.set(year,month-1,day)
     cal.set(Calendar.MILLISECOND,0)
-    cal.set(Calendar.HOUR,0)
+    cal.set(Calendar.HOUR_OF_DAY,0) // was HOUR (12-hour field): gave 12:00 for PM calls
     cal.set(Calendar.MINUTE,0)
     cal.set(Calendar.SECOND,0)
     return cal
+  }
+
+  /** This date moved by [n] days (negative = back). */
+  fun plusDays(n: Int): Date {
+    val cal = getCalendar()
+    cal.add(Calendar.DAY_OF_MONTH, n)
+    return Date(cal.get(Calendar.DAY_OF_MONTH), cal.get(Calendar.MONTH) + 1, cal.get(Calendar.YEAR))
+  }
+
+  /** e.g. "Friday, 11 December 2026" in the phone's language. */
+  fun longLabel(): String =
+    java.text.SimpleDateFormat("EEEE, d MMMM yyyy", java.util.Locale.getDefault()).format(getCalendar().time)
+
+  /** "Today", "Tomorrow", "Yesterday" or the weekday name. */
+  fun relativeLabel(): String {
+    val today = current()
+    return when (this) {
+      today -> "Today"
+      today.plusDays(1) -> "Tomorrow"
+      today.plusDays(-1) -> "Yesterday"
+      else -> java.text.SimpleDateFormat("EEEE", java.util.Locale.getDefault()).format(getCalendar().time)
+    }
   }
 
   override fun hashCode(): Int {

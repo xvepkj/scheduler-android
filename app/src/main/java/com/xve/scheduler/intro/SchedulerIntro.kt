@@ -9,39 +9,36 @@ import com.github.appintro.AppIntroFragment
 class SchedulerIntro : AppIntro2() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        // Make sure you don't call setContentView!
+        showStatusBar(true)      // no surprise full-screen mode
+        isWizardMode = false
 
         // Call addSlide passing your Fragments.
         // You can use AppIntroFragment to use a pre-built fragment
         addSlide(
             AppIntroFragment.newInstance(
             title = "Welcome!",
-            description = "Scheduler is an app to increase your productivity and " +
-                    "help you maintain your schedule.",
+            description = "Plan your day, keep to it, and see where your time goes.",
              imageDrawable = R.drawable.clock_image,
              backgroundDrawable = R.drawable.intro_screen1
         ))
         addSlide(
             AppIntroFragment.newInstance(
                 title = "Add Events",
-                description = "Events are of three types untracked, tracked and logged with the two latter" +
-                        " ones being trackable. You can add tags for events in the Tags Screen.",
+                description = "Untracked events are just plans. Tracked ones get a checkbox, logged ones a progress %. Group them with tags.",
                 imageDrawable = R.drawable.add_event,
                 backgroundDrawable = R.drawable.intro_screen2
             ))
         addSlide(
             AppIntroFragment.newInstance(
                 title = "Add Templates",
-                description = "Templates are a set of activities that you can apply according to" +
-                        " different criteria in the templates screen.",
+                description = "A template is a set of events, like your workday. Apply it to repeat on chosen days.",
                 imageDrawable = R.drawable.template,
                 backgroundDrawable = R.drawable.intro_screen1
             ))
         addSlide(
             AppIntroFragment.newInstance(
                 title = "Active Templates",
-                description = "Active Templates are applied instances of a template. You can remove these" +
-                        " in the templates screen.",
+                description = "See and remove applied templates any time from the Templates screen.",
                 imageDrawable = R.drawable.active_templates,
                 backgroundDrawable = R.drawable.intro_screen2
             ))

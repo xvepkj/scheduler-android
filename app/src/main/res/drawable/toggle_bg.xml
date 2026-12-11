@@ -1,7 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <selector xmlns:android="http://schemas.android.com/apk/res/android">
-    <item android:state_checked="false"
-        android:drawable="@android:color/transparent" />
-    <item android:state_checked="true"
-        android:drawable="@drawable/shape_oval" />
+    <item android:state_checked="true">
+        <shape android:shape="oval"><solid android:color="@color/m3_primary" /></shape>
+    </item>
+    <item>
+        <shape android:shape="oval"><solid android:color="@color/m3_surfaceContainerHighest" /></shape>
+    </item>
 </selector>
