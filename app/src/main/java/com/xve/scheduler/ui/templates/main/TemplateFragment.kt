@@ -88,43 +88,63 @@ class TemplateFragment : Fragment() {
     return binding.root
   }
 
-  override fun onActivityCreated(savedInstanceState: Bundle?) {
-    super.onActivityCreated(savedInstanceState)
-    // TODO: Use the ViewModel
-  }
+  private var selectedName: String? = null
 
   fun showTemplateList(names: List<String>) {
     binding.templateListLinearLayout.removeAllViews()
+    if (selectedName != null && selectedName !in names) selectedName = null
+    if (selectedName == null) {
+      binding.templateDescLinearLayout.removeAllViews()
+      binding.templateDescTitle.text = if (names.isEmpty()) "" else "Tap a template to see its events"
+      binding.templateActions.visibility = View.GONE
+    }
+    if (names.isEmpty()) {
+      val empty = TextView(requireContext())
+      empty.text = "No templates yet. Tap New template to make one (e.g. your workday)."
+      empty.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyMedium)
+      empty.setPadding(dp(16), dp(12), dp(16), dp(12))
+      binding.templateListLinearLayout.addView(empty)
+      return
+    }
+    val outValue = android.util.TypedValue()
+    requireContext().theme.resolveAttribute(android.R.attr.selectableItemBackground, outValue, true)
     for (name in names) {
-      val textView = TextView(activity)
-      textView.text = name
-      textView.textSize= 18F
-      val typeface = ResourcesCompat.getFont(requireContext(), R.font.biorhyme_light)
-      textView.typeface = typeface
-      textView.setTextColor(Color.parseColor("#000000"));
-      textView.setOnClickListener {
+      val row = TextView(requireContext())
+      row.text = name
+      row.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+      row.minHeight = dp(52)
+      row.gravity = android.view.Gravity.CENTER_VERTICAL
+      row.setPadding(dp(16), 0, dp(16), 0)
+      if (name == selectedName) {
+        row.setBackgroundColor(com.google.android.material.color.MaterialColors.getColor(row, com.google.android.material.R.attr.colorSecondaryContainer))
+        row.setTypeface(row.typeface, android.graphics.Typeface.BOLD)
+      } else row.setBackgroundResource(outValue.resourceId)
+      row.setOnClickListener {
+        selectedName = name
+        showTemplateList(viewModel.getTemplateNames())
         showTemplateDesc(name)
       }
-      binding.templateListLinearLayout.addView(textView)
+      binding.templateListLinearLayout.addView(row)
     }
   }
 
+  private fun dp(v: Int) = (v * resources.displayMetrics.density).toInt()
+
   fun showTemplateDesc(name: String) {
     binding.templateDescLinearLayout.removeAllViews()
+    binding.templateActions.visibility = View.VISIBLE
     binding.templateApplyButton.isEnabled = true
     binding.templateEditButton.isEnabled = true
     binding.templateRemoveButton.isEnabled = true
 
     val template = viewModel.getTemplate(name)
     applyViewModel.template = template
-      for (event in template.events) {
-      val view: View = layoutInflater.inflate(R.layout.template_list_item, null)
-      val name = view.findViewById<TextView>(R.id.name_field)
-      val startTime = view.findViewById<TextView>(R.id.start_time)
-      val endTime = view.findViewById<TextView>(R.id.end_time)
-      name.text = event.name
-      startTime.text = event.startTime.toString()
-      endTime.text = event.endTime.toString()
+    binding.templateDescTitle.text = "Events in $name"
+    for (event in template.events) {
+      val view: View = layoutInflater.inflate(R.layout.template_list_item, binding.templateDescLinearLayout, false)
+      view.findViewById<TextView>(R.id.name_field).text = event.name
+      view.findViewById<TextView>(R.id.start_time).text = event.startTime.toString()
+      view.findViewById<TextView>(R.id.end_time).text = event.endTime.toString()
       binding.templateDescLinearLayout.addView(view)
     }
   }

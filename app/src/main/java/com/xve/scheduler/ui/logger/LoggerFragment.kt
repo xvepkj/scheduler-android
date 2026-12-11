@@ -32,7 +32,7 @@ class LoggerFragment : Fragment() {
   override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
                             savedInstanceState: Bundle?): View? {
     val root = inflater.inflate(R.layout.logger_fragment, container, false)
-    (activity as MainActivity?)?.supportActionBar?.title = "Logger"
+    (activity as MainActivity?)?.supportActionBar?.title = "Log progress"
 
     eventNameText = root.findViewById(R.id.logger_event_name)
     elapsedText = root.findViewById(R.id.logger_elapsed_text)
@@ -76,14 +76,16 @@ class LoggerFragment : Fragment() {
     viewModel.cur.observe(viewLifecycleOwner,
       Observer<Long> {
         cur -> elapsedText.text = "%02d:%02d:%02d".format(cur/3600000,(cur/60000)%60,(cur%60000)/1000)
-        progressBar.progress = (cur*100/viewModel.getLim()).toInt()
-        homeViewModel.updateLoggedEventProgress((1.0 * cur) / eventTotalTime)
+        // guard: an event with start == end has 0 length (used to divide by zero)
+        progressBar.progress = if (viewModel.getLim() > 0) (cur * 100 / viewModel.getLim()).toInt() else 100
+        if (eventTotalTime > 0) homeViewModel.updateLoggedEventProgress((1.0 * cur) / eventTotalTime)
       }
     )
 
     viewModel.initialize((eventTotalTime * event.log_progress).toLong(), eventTotalTime)
     val tot = viewModel.getLim()
     totalText.text = "%02d:%02d:%02d".format(tot/3600000,(tot/60000)%60,(tot%60000)/1000)
+    root.findViewById<TextView>(R.id.textView12).text = "of " + totalText.text
 
     return root
   }

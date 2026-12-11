@@ -1,14 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
-
-<TextView
-    xmlns:android="http://schemas.android.com/apk/res/android"
+<TextView xmlns:android="http://schemas.android.com/apk/res/android"
     android:layout_width="match_parent"
     android:layout_height="wrap_content"
-    android:textSize="18sp"
-    android:gravity="left"
     android:background="@drawable/spinner_shape"
-    android:textColor="@color/black"
-    android:drawableRight="@drawable/ic_baseline_arrow_downward_24"
-    android:drawableTint="@color/black"
-    android:padding="7dip"
-    />
+    android:drawableEnd="@drawable/ic_baseline_arrow_drop_down_24"
+    android:drawableTint="?attr/colorOnSurfaceVariant"
+    android:gravity="center_vertical"
+    android:minHeight="56dp"
+    android:paddingStart="16dp"
+    android:paddingEnd="12dp"
+    android:textAppearance="?attr/textAppearanceBodyLarge"
+    android:textColor="?attr/colorOnSurface" />

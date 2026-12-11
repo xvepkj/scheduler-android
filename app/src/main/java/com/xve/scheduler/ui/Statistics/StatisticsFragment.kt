@@ -1,130 +1,84 @@
 package com.xve.scheduler.ui.Statistics
 
-import android.graphics.Color
+import android.graphics.drawable.GradientDrawable
 import android.os.Bundle
-import android.view.Gravity
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.*
-import androidx.core.content.res.ResourcesCompat
+import android.widget.LinearLayout
+import android.widget.TextView
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
+import com.google.android.material.button.MaterialButtonToggleGroup
+import com.google.android.material.progressindicator.LinearProgressIndicator
 import com.xve.scheduler.MainActivity
 import com.xve.scheduler.R
-
 
 class StatisticsFragment : Fragment() {
 
   companion object {
     fun newInstance() = StatisticsFragment()
+    private const val COUNT_ALL_TIME = -1
+    private const val COUNT_LAST_MONTH = 30
+    private const val COUNT_LAST_WEEK = 7
+    private const val COUNT_TODAY = 1
   }
-
-  private val COUNT_ALL_TIME = -1
-  private val COUNT_LAST_MONTH = 30
-  private val COUNT_LAST_WEEK = 7
-  private val COUNT_TODAY = 1
 
   private lateinit var viewModel: StatisticsViewModel
   private lateinit var statsList: LinearLayout
-  private lateinit var statsList2: LinearLayout
-  private lateinit var stats_spinner : Spinner
-  override fun onCreateView(
-    inflater: LayoutInflater, container: ViewGroup?,
-    savedInstanceState: Bundle?
-  ): View? {
-    val root =inflater.inflate(R.layout.statistics_fragment, container, false)
+  private lateinit var totalPercent: TextView
+  private lateinit var totalText: TextView
+
+  override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
+    val root = inflater.inflate(R.layout.statistics_fragment, container, false)
     (activity as MainActivity?)?.supportActionBar?.title = "Statistics"
-    viewModel = ViewModelProvider(requireActivity()).get(StatisticsViewModel::class.java)
-    statsList = root.findViewById<LinearLayout>(R.id.linear_layout_stats)
-    stats_spinner = root.findViewById<Spinner>(R.id.stats_spinner)
-    val array: Array<String> = arrayOf("All time", "Today's", "Last Week's", "Last Month's")
-    val adapter = ArrayAdapter<String>(
-      activity?.applicationContext!!, R.layout.stats_spinner_main, array
-    )
-    adapter.setDropDownViewResource(R.layout.stats_spinner_item);
-    stats_spinner.adapter = adapter
+    viewModel = ViewModelProvider(requireActivity())[StatisticsViewModel::class.java]
+    statsList = root.findViewById(R.id.linear_layout_stats)
+    totalPercent = root.findViewById(R.id.stats_total_percent)
+    totalText = root.findViewById(R.id.stats_total_text)
 
-    stats_spinner.onItemSelectedListener = object: AdapterView.OnItemSelectedListener {
-      override fun onItemSelected(parent: AdapterView<*>?, view: View?, position: Int, id: Long) {
-        loadStatisticstoUI(
-          when (position) {
-            0 -> COUNT_ALL_TIME
-            1 -> COUNT_TODAY
-            2 -> COUNT_LAST_WEEK
-            3 -> COUNT_LAST_MONTH
-            else -> COUNT_ALL_TIME
-          }
-        )
-      }
-
-      override fun onNothingSelected(parent: AdapterView<*>?) {
-        Toast.makeText(context, "Nothing selected", Toast.LENGTH_SHORT).show()
-      }
+    val range = root.findViewById<MaterialButtonToggleGroup>(R.id.stats_range)
+    range.addOnButtonCheckedListener { _, id, checked ->
+      if (!checked) return@addOnButtonCheckedListener
+      loadStatisticstoUI(
+        when (id) {
+          R.id.range_today -> COUNT_TODAY
+          R.id.range_week -> COUNT_LAST_WEEK
+          R.id.range_month -> COUNT_LAST_MONTH
+          else -> COUNT_ALL_TIME
+        }
+      )
     }
-      /*
-    addTag.setOnClickListener{
-      val builder: AlertDialog.Builder = android.app.AlertDialog.Builder(context)
-      val inflater = this.layoutInflater
-      val dialogView = inflater.inflate(R.layout.custom_dialog_box_edittext, null)
-      builder.setTitle("New Tag")
-
-      val input : EditText = dialogView.findViewById(R.id.edit1)
-
-      input.hint = "Enter Tag name"
-      input.inputType = InputType.TYPE_CLASS_TEXT
-      builder.setView(dialogView)
-
-      builder.setPositiveButton("OK", DialogInterface.OnClickListener { dialog, which ->
-        var newTagName = input.text.toString()
-        Log.d("DBG", newTagName)
-        viewModel.addTag(newTagName)
-        Log.d("DBG", viewModel.tags.toString())
-        loadStatisticstoUI(COUNT_ALL_TIME)
-      })
-      builder.setNegativeButton(
-        "Cancel",
-        DialogInterface.OnClickListener { dialog, which -> dialog.cancel() })
-      val dialog = builder.create()
-      dialog.show()
-      dialog?.getButton(DatePickerDialog.BUTTON_POSITIVE)!!
-        .setTextColor(ContextCompat.getColor(requireActivity(), R.color.dark_pink))
-      dialog?.getButton(DatePickerDialog.BUTTON_NEGATIVE)!!
-        .setTextColor(ContextCompat.getColor(requireActivity(), R.color.dark_pink))
-
-    }
-       */
     loadStatisticstoUI(COUNT_ALL_TIME)
     return root
   }
 
-  override fun onActivityCreated(savedInstanceState: Bundle?) {
-    super.onActivityCreated(savedInstanceState)
-    viewModel = ViewModelProvider(this).get(StatisticsViewModel::class.java)
-    // TODO: Use the ViewModel
+  private fun hm(ms: Long): String {
+    val min = ms / 60000L
+    return "${min / 60}h ${min % 60}m"
   }
-  fun loadStatisticstoUI(numDays: Int){
+
+  private fun pct(done: Long, total: Long) = if (total <= 0) 0 else ((done * 100) / total).toInt().coerceIn(0, 100)
+
+  fun loadStatisticstoUI(numDays: Int) {
     statsList.removeAllViews()
+    var allDone = 0L
+    var allTotal = 0L
     viewModel.tags.forEachIndexed { index, tag ->
-      if (tag.isActive) {
-        val tagStats : Pair<String, String> = viewModel.loadStatistics(index, numDays)
-        val view: View = layoutInflater.inflate(R.layout.stats_item, null)
-        val textView = view.findViewById<TextView>(R.id.name_field)
-        textView.text = tagStats.first
-        textView.textSize= 17F
-        val typeface = ResourcesCompat.getFont(requireContext(), R.font.biorhyme_light)
-        textView.typeface = typeface
-        textView.gravity = Gravity.LEFT
-        textView.setTextColor(Color.parseColor("#000000"));
-        val textView2 = view.findViewById<TextView>(R.id.statistics_field)
-        textView2.text = tagStats.second
-        textView2.gravity = Gravity.RIGHT
-        textView2.textSize= 17F
-        val typeface2 = ResourcesCompat.getFont(requireContext(), R.font.biorhyme_light)
-        textView2.typeface = typeface2
-        textView2.setTextColor(Color.parseColor("#000000"));
-        statsList.addView(view)
-      }
+      if (!tag.isActive) return@forEachIndexed
+      val (done, total) = viewModel.loadTotals(index, numDays)
+      allDone += done; allTotal += total
+      val view: View = layoutInflater.inflate(R.layout.stats_item, statsList, false)
+      view.findViewById<TextView>(R.id.name_field).text = tag.name
+      view.findViewById<TextView>(R.id.statistics_field).text = "${hm(done)} of ${hm(total)}"
+      val dot = GradientDrawable(); dot.shape = GradientDrawable.OVAL; dot.setColor(tag.color)
+      view.findViewById<View>(R.id.stats_dot).background = dot
+      val bar = view.findViewById<LinearProgressIndicator>(R.id.stats_bar)
+      bar.progress = pct(done, total)
+      bar.setIndicatorColor(tag.color)
+      statsList.addView(view)
     }
+    totalPercent.text = if (allTotal == 0L) "–" else "${pct(allDone, allTotal)}%"
+    totalText.text = if (allTotal == 0L) "Nothing tracked in this period yet" else "${hm(allDone)} of ${hm(allTotal)}"
   }
 }

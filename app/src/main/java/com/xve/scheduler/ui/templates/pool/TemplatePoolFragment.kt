@@ -30,7 +30,7 @@ class TemplatePoolFragment : Fragment() {
     savedInstanceState: Bundle?
   ): View? {
     val root = inflater.inflate(R.layout.template_pool_fragment, container, false)
-    (activity as MainActivity?)?.supportActionBar?.title = "Active Templates"
+    (activity as MainActivity?)?.supportActionBar?.title = "Active templates"
 
     linearLayout = root.findViewById(R.id.templatePoolLinearLayout)
     viewModel = ViewModelProvider(this).get(TemplatePoolViewModel::class.java)
@@ -41,27 +41,24 @@ class TemplatePoolFragment : Fragment() {
     return root
   }
 
-  override fun onActivityCreated(savedInstanceState: Bundle?) {
-    super.onActivityCreated(savedInstanceState)
-    // TODO: Use the ViewModel
-  }
-
   fun showList(pool: List<ActiveTemplate>) {
     linearLayout.removeAllViews()
+    if (pool.isEmpty()) {
+      val empty = TextView(requireContext())
+      empty.text = "Nothing applied yet. Open a template and tap Apply."
+      empty.setTextAppearance(com.google.android.material.R.style.TextAppearance_Material3_BodyLarge)
+      linearLayout.addView(empty)
+    }
     for (i in pool.indices) {
-      val activeTemplate : ActiveTemplate = pool[i]
-      val view: View = layoutInflater.inflate(R.layout.active_template_item, null)
-      val t = view.findViewById<TextView>(R.id.eventdetails)
-      val starttime = view.findViewById<TextView>(R.id.starttime)
-      val endtime = view.findViewById<TextView>(R.id.endtime)
-      val crossbutton = view.findViewById<ImageButton>(R.id.removeevent)
-      t.text = activeTemplate.toString()
-      crossbutton.setOnClickListener{
+      val activeTemplate: ActiveTemplate = pool[i]
+      val view: View = layoutInflater.inflate(R.layout.active_template_item, linearLayout, false)
+      view.findViewById<TextView>(R.id.eventdetails).text = activeTemplate.templatename
+      view.findViewById<TextView>(R.id.active_template_rule).text = activeTemplate.describe()
+      view.findViewById<android.widget.Button>(R.id.removeevent).setOnClickListener {
         homeViewModel.removeFromPool(i)
         showList(homeViewModel.worker.getPool())
       }
       linearLayout.addView(view)
     }
   }
-
 }

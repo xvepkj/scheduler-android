@@ -8,7 +8,7 @@
     <fragment
         android:id="@+id/settingsFragment"
         android:name="com.xve.scheduler.ui.settings.main.SettingsFragment"
-        android:label="settings_fragment"
+        android:label="Settings"
         tools:layout="@layout/settings_fragment" >
         <action
             android:id="@+id/action_settingsFragment_to_templatePoolFragment"
@@ -20,7 +20,7 @@
     <fragment
         android:id="@+id/homeFragment"
         android:name="com.xve.scheduler.ui.home.HomeFragment"
-        android:label="home_fragment"
+        android:label="Scheduler"
         tools:layout="@layout/home_fragment" >
         <action
             android:id="@+id/action_homeFragment_to_eventAddFragment"
@@ -32,7 +32,7 @@
     <fragment
         android:id="@+id/templateFragment"
         android:name="com.xve.scheduler.ui.templates.main.TemplateFragment"
-        android:label="template_fragment"
+        android:label="Templates"
         tools:layout="@layout/template_fragment" >
         <action
             android:id="@+id/action_templateFragment_to_templateAddFragment"
@@ -47,7 +47,7 @@
     <fragment
         android:id="@+id/templateAddFragment"
         android:name="com.xve.scheduler.ui.templates.add.TemplateAddFragment"
-        android:label="template_add_fragment"
+        android:label="New template"
         tools:layout="@layout/template_add_fragment" >
         <action
             android:id="@+id/action_templateAddFragment_to_templateFragment"
@@ -59,7 +59,7 @@
     <fragment
         android:id="@+id/eventAddFragment"
         android:name="com.xve.scheduler.ui.templates.add.EventAddFragment"
-        android:label="event_add_fragment"
+        android:label="Add event"
         tools:layout="@layout/event_add_fragment" >
         <action
             android:id="@+id/action_eventAddFragment_to_templateAddFragment"
@@ -71,7 +71,7 @@
     <fragment
         android:id="@+id/templateApplyFragment"
         android:name="com.xve.scheduler.ui.templates.add.TemplateApplyFragment"
-        android:label="template_apply_fragment"
+        android:label="Apply template"
         tools:layout="@layout/template_apply_fragment" >
         <action
             android:id="@+id/action_templateApplyFragment_to_homeFragment"
@@ -80,26 +80,26 @@
     <fragment
         android:id="@+id/templatePoolFragment"
         android:name="com.xve.scheduler.ui.templates.pool.TemplatePoolFragment"
-        android:label="template_pool_fragment"
+        android:label="Active templates"
         tools:layout="@layout/template_pool_fragment" />
     <fragment
         android:id="@+id/statisticsfragment"
         android:name="com.xve.scheduler.ui.Statistics.StatisticsFragment"
-        android:label="statistics_fragment"
+        android:label="Statistics"
         tools:layout="@layout/statistics_fragment" />
     <fragment
         android:id="@+id/blankFragment"
         android:name="com.xve.scheduler.ui.settings.about.BlankFragment"
-        android:label="fragment_blank"
+        android:label="About"
         tools:layout="@layout/about" />
     <fragment
         android:id="@+id/loggerFragment"
         android:name="com.xve.scheduler.ui.logger.LoggerFragment"
-        android:label="logger_fragment"
+        android:label="Log progress"
         tools:layout="@layout/logger_fragment" />
     <fragment
         android:id="@+id/tagsFragment"
         android:name="com.xve.scheduler.ui.tags.TagsFragment"
-        android:label="tags_fragment"
+        android:label="Tags"
         tools:layout="@layout/tags_fragment" />
 </navigation>

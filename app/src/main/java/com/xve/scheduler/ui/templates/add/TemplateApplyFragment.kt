@@ -36,13 +36,14 @@ class TemplateApplyFragment : Fragment() {
   private lateinit var viewModel: TemplateApplyViewModel
   private lateinit var homeViewModel: HomeViewModel
   private  lateinit var repeatView : LinearLayout
-  private  lateinit var customview : ConstraintLayout
+  private  lateinit var customview : LinearLayout
   private lateinit var repeat : RadioButton
   private lateinit var customselec : RadioButton
   private lateinit var weekly : RadioButton
   private lateinit var monthly : RadioButton
   private lateinit var frequency : RadioButton
   private lateinit var enterfrequency : EditText
+  private lateinit var enterfrequencyLayout : View
   private lateinit var daypicker : MaterialDayPicker
   private lateinit var applyButton: Button
   private lateinit var datepicker : LinearLayout
@@ -52,7 +53,7 @@ class TemplateApplyFragment : Fragment() {
     inflater: LayoutInflater, container: ViewGroup?,
     savedInstanceState: Bundle?
   ): View? {
-    (activity as MainActivity?)?.supportActionBar?.title = "Apply Template"
+    (activity as MainActivity?)?.supportActionBar?.title = "Apply template"
     val root =inflater.inflate(R.layout.template_apply_fragment, container, false)
     repeatView = root.findViewById(R.id.templateapplyrepeatview)
     customview = root.findViewById(R.id.templatecustomview)
@@ -62,6 +63,7 @@ class TemplateApplyFragment : Fragment() {
     monthly = root.findViewById(R.id.templateapplymonthly)
     frequency = root.findViewById(R.id.templateapplyfrequency)
     enterfrequency = root.findViewById(R.id.enterfrequency)
+    enterfrequencyLayout = root.findViewById(R.id.enterfrequencyLayout)
     daypicker = root.findViewById(R.id.day_picker)
     datepicker = root.findViewById(R.id.datepickerlayout)
     applyButton = root.findViewById(R.id.applyTemplateButton)
@@ -71,6 +73,7 @@ class TemplateApplyFragment : Fragment() {
     homeViewModel = ViewModelProvider(requireActivity()).get(HomeViewModel::class.java)
 
     viewModel.customDatesList.clear()
+    root.findViewById<TextView>(R.id.applyTemplateName).text = viewModel.template.name
 
     repeat.setOnClickListener(){
       repeatView.visibility = VISIBLE
@@ -81,23 +84,29 @@ class TemplateApplyFragment : Fragment() {
       customview.visibility = VISIBLE
     }
     weekly.setOnClickListener(){
-      enterfrequency.visibility=GONE
+      enterfrequencyLayout.visibility=GONE
       daypicker.visibility= VISIBLE
       datepicker.visibility=GONE
     }
     frequency.setOnClickListener(){
-      enterfrequency.visibility= VISIBLE
+      enterfrequencyLayout.visibility= VISIBLE
       daypicker.visibility= GONE
       datepicker.visibility=GONE
     }
     monthly.setOnClickListener(){
-      enterfrequency.visibility=GONE
+      enterfrequencyLayout.visibility=GONE
       daypicker.visibility= GONE
       datepicker.visibility= VISIBLE
     }
 
+    // Default to weekly so the screen never starts with nothing chosen
+    weekly.isChecked = true
+    daypicker.visibility = VISIBLE
+    enterfrequency.setOnClickListener { (enterfrequencyLayout as com.google.android.material.textfield.TextInputLayout).error = null }
+
     applyButton.setOnClickListener {
       val repeats = repeat.isChecked
+      if (!validate(root)) return@setOnClickListener
       val activeTemplate = ActiveTemplate(viewModel.template.name, repeats)
       if (repeats) {
         val repeatType = when {
@@ -124,14 +133,7 @@ class TemplateApplyFragment : Fragment() {
             }
           }
           RepeatType.FREQUENCY -> list.add(enterfrequency.text.toString().toInt())
-          RepeatType.MONTHLY -> {
-            for(i in 1..30) {
-              val currentdate = "date$i"
-              val button: ToggleButton? = activity?.findViewById<ToggleButton>(resources.getIdentifier(currentdate, "id", requireActivity().packageName))
-              if(button!!.isChecked)
-                list.add(i)
-            }
-          }
+          RepeatType.MONTHLY -> list.addAll(monthDays(root))
         }
         activeTemplate.setRepeatCriteria(RepeatCriteria(Date.current(), repeatType, list))
       } else {
@@ -161,13 +163,34 @@ class TemplateApplyFragment : Fragment() {
     return root
   }
 
+  /** Checked days of the month (1..31; the old screen stopped at 30). */
+  private fun monthDays(root: View): List<Int> = (1..31).filter { i ->
+    root.findViewById<ToggleButton>(resources.getIdentifier("date$i", "id", requireContext().packageName)).isChecked
+  }
+
+  /** Stop empty / invalid choices (empty frequency used to crash the app). */
+  private fun validate(root: View): Boolean {
+    fun say(msg: String): Boolean { Toast.makeText(context, msg, Toast.LENGTH_SHORT).show(); return false }
+    if (!repeat.isChecked) return if (viewModel.customDatesList.isEmpty()) say("Add at least one date") else true
+    return when {
+      weekly.isChecked -> if (daypicker.selectedDays.isEmpty()) say("Pick at least one weekday") else true
+      monthly.isChecked -> if (monthDays(root).isEmpty()) say("Pick at least one date of the month") else true
+      frequency.isChecked -> {
+        val n = enterfrequency.text.toString().toIntOrNull()
+        if (n == null || n < 1) { (enterfrequencyLayout as com.google.android.material.textfield.TextInputLayout).error = "Enter a number of days (1 or more)"; false } else true
+      }
+      else -> say("Choose weekly, monthly or every few days")
+    }
+  }
+
   fun refreshCustomDatesList() {
     customDateLinearLayout.removeAllViews()
-    for (d in viewModel.customDatesList) {
-      val textView = TextView(activity)
-      textView.text = d.toString()
-      textView.textSize = 15F
-      customDateLinearLayout.addView(textView)
+    for (d in viewModel.customDatesList.toList()) {
+      val chip = com.google.android.material.chip.Chip(requireContext())
+      chip.text = d.longLabel()
+      chip.isCloseIconVisible = true
+      chip.setOnCloseIconClickListener { viewModel.customDatesList.remove(d); refreshCustomDatesList() }
+      customDateLinearLayout.addView(chip)
     }
   }
 

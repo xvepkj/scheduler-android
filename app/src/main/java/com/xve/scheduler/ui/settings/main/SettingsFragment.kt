@@ -2,18 +2,18 @@ package com.xve.scheduler.ui.settings.main
 
 import android.content.Intent
 import android.os.Bundle
+import android.provider.Settings
 import android.view.LayoutInflater
 import android.view.View
 import android.view.ViewGroup
-import android.widget.Button
-import android.widget.ImageView
+import android.widget.TextView
+import androidx.core.app.NotificationManagerCompat
 import androidx.fragment.app.Fragment
-import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import com.xve.scheduler.BuildConfig
 import com.xve.scheduler.MainActivity
 import com.xve.scheduler.R
 import com.xve.scheduler.intro.SchedulerIntro
-import com.xve.scheduler.ui.home.HomeViewModel
 
 class SettingsFragment : Fragment() {
 
@@ -21,38 +21,31 @@ class SettingsFragment : Fragment() {
     fun newInstance() = SettingsFragment()
   }
 
-  private lateinit var viewModel: SettingsViewModel
+  private lateinit var notifState: TextView
 
-  private lateinit var button: Button
-
-  override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?,
-                            savedInstanceState: Bundle?): View? {
+  override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
     (activity as MainActivity?)?.supportActionBar?.title = "Settings"
     val root = inflater.inflate(R.layout.settings_fragment, container, false)
-    val button:Button = root.findViewById(R.id.button)
-    val about : ImageView = root.findViewById(R.id.imageView3)
-    val tutorial : ImageView = root.findViewById(R.id.imageView4)
-    button.setOnClickListener {
-      findNavController().navigate(R.id.action_settingsFragment_to_templatePoolFragment)
-    }
-    about.setOnClickListener{
+    notifState = root.findViewById(R.id.settings_notifications_state)
+    root.findViewById<TextView>(R.id.settings_version).text = "Version ${BuildConfig.VERSION_NAME}"
+
+    root.findViewById<View>(R.id.imageView3).setOnClickListener {
       findNavController().navigate(R.id.action_settingsFragment_to_blankFragment)
     }
-    tutorial.setOnClickListener{
-      val i = Intent(activity, SchedulerIntro::class.java)
-      startActivity(i)
+    root.findViewById<View>(R.id.imageView4).setOnClickListener {
+      startActivity(Intent(activity, SchedulerIntro::class.java))
     }
-    val homeViewModel = ViewModelProvider(requireActivity()).get(HomeViewModel::class.java)
-    root.findViewById<Button>(R.id.buttonSetAlarms).setOnClickListener {
-      homeViewModel.forceUpdate()
+    root.findViewById<View>(R.id.settings_notifications).setOnClickListener {
+      startActivity(Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+        .putExtra(Settings.EXTRA_APP_PACKAGE, requireContext().packageName))
     }
     return root
   }
 
-  override fun onActivityCreated(savedInstanceState: Bundle?) {
-    super.onActivityCreated(savedInstanceState)
-    viewModel = ViewModelProvider(this).get(SettingsViewModel::class.java)
-    // TODO: Use the ViewModel
+  override fun onResume() {
+    super.onResume()
+    val on = NotificationManagerCompat.from(requireContext()).areNotificationsEnabled()
+    notifState.text = if (on) "On · you get a notification when an event starts"
+                      else "Off · tap to allow notifications"
   }
-
 }

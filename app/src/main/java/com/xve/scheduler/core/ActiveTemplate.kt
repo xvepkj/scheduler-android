@@ -32,6 +32,27 @@ class ActiveTemplate(val templatename: String, val repeats: Boolean) {
       }
     // TODO
   }
+  /** Human summary for the Active templates screen, e.g. "Every Mon, Tue, Fri · since 11 Dec 2026". */
+  fun describe(): String {
+    fun short(d: Date) = java.text.SimpleDateFormat("d MMM yyyy", java.util.Locale.getDefault()).format(d.getCalendar().time)
+    if (!repeats) {
+      val days = daySelection.sortedWith { a, b -> a.compareTo(b) }.joinToString(", ") { short(it) }
+      return "On ${daySelection.size} picked date" + (if (daySelection.size == 1) "" else "s") + ": " + days
+    }
+    val since = " · since " + short(repeatCriteria.startDate)
+    return when (repeatCriteria.repeatType) {
+      RepeatType.WEEKLY -> {
+        val names = listOf("Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat")
+        "Every " + repeatCriteria.list.sorted().joinToString(", ") { names.getOrElse(it - 1) { "?" } } + since
+      }
+      RepeatType.MONTHLY -> "Monthly on day " + repeatCriteria.list.sorted().joinToString(", ") + since
+      RepeatType.FREQUENCY -> {
+        val n = repeatCriteria.list[0]
+        (if (n == 1) "Every day" else "Every $n days") + since
+      }
+    }
+  }
+
   override fun toString() : String {
     var output: String = templatename.toString() + "\n"
     if (repeats) {

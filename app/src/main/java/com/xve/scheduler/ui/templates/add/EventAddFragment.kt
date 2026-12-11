@@ -1,27 +1,35 @@
 package com.xve.scheduler.ui.templates.add
 
-import android.app.TimePickerDialog
 import android.os.Bundle
+import android.text.format.DateFormat
 import android.view.LayoutInflater
 import android.view.View
 import android.view.View.GONE
 import android.view.View.VISIBLE
 import android.view.ViewGroup
-import android.widget.*
-import androidx.core.content.ContextCompat
+import android.view.inputmethod.InputMethodManager
+import android.widget.ArrayAdapter
+import android.widget.Button
+import android.widget.RadioButton
+import android.widget.Spinner
+import android.widget.TextView
+import android.widget.Toast
+import androidx.core.widget.doAfterTextChanged
 import androidx.fragment.app.Fragment
 import androidx.lifecycle.ViewModelProvider
 import androidx.navigation.fragment.findNavController
+import com.google.android.material.textfield.TextInputEditText
+import com.google.android.material.textfield.TextInputLayout
+import com.google.android.material.timepicker.MaterialTimePicker
+import com.google.android.material.timepicker.TimeFormat
 import com.xve.scheduler.MainActivity
 import com.xve.scheduler.R
 import com.xve.scheduler.core.EventType
 import com.xve.scheduler.core.ScheduledEvent
 import com.xve.scheduler.core.Time
-import com.xve.scheduler.ui.Statistics.StatisticsViewModel
 import com.xve.scheduler.ui.home.HomeFragment
 import com.xve.scheduler.ui.home.HomeViewModel
 import com.xve.scheduler.ui.tags.TagsViewModel
-
 
 class EventAddFragment : Fragment() {
 
@@ -31,161 +39,120 @@ class EventAddFragment : Fragment() {
 
   private lateinit var viewModel: EventAddViewModel
   private lateinit var templateAddViewModel: TemplateAddViewModel
-  private lateinit var homeViewModel : HomeViewModel
-  private lateinit var statisticsViewModel : StatisticsViewModel
+  private lateinit var homeViewModel: HomeViewModel
   private lateinit var tagsViewModel: TagsViewModel
 
-  private lateinit var startTimeTextView: TextView
-  private lateinit var endTimeTextView: TextView
-  private lateinit var nameEditText: EditText
+  private lateinit var startTimeButton: Button
+  private lateinit var endTimeButton: Button
+  private lateinit var nameLayout: TextInputLayout
+  private lateinit var nameEditText: TextInputEditText
 
-  private lateinit var untracked : RadioButton
-  private lateinit var tracked : RadioButton
-  private lateinit var logged : RadioButton
-
-  private lateinit var addButton: Button
-
-  override fun onCreateView(
-    inflater: LayoutInflater, container: ViewGroup?,
-    savedInstanceState: Bundle?
-  ): View? {
+  override fun onCreateView(inflater: LayoutInflater, container: ViewGroup?, savedInstanceState: Bundle?): View {
     (activity as MainActivity?)?.supportActionBar?.title = "Add event"
     val root = inflater.inflate(R.layout.event_add_fragment, container, false)
-    startTimeTextView = root.findViewById(R.id.eventAddStartTime)
-    endTimeTextView = root.findViewById(R.id.eventAddEndTime)
+    startTimeButton = root.findViewById(R.id.eventAddStartTime)
+    endTimeButton = root.findViewById(R.id.eventAddEndTime)
+    nameLayout = root.findViewById(R.id.eventAddNameLayout)
     nameEditText = root.findViewById(R.id.eventAddNameTextField)
-    addButton = root.findViewById(R.id.eventAddAddButton)
-
-    untracked = root.findViewById(R.id.untracked)
-    tracked = root.findViewById(R.id.tracked)
-    logged = root.findViewById(R.id.logged)
-
-
-    viewModel = ViewModelProvider(this).get(EventAddViewModel::class.java)
-    templateAddViewModel = ViewModelProvider(requireActivity()).get(TemplateAddViewModel::class.java)
-    homeViewModel = ViewModelProvider(requireActivity()).get(HomeViewModel::class.java)
-    statisticsViewModel = ViewModelProvider(requireActivity()).get(StatisticsViewModel::class.java)
-    tagsViewModel = ViewModelProvider(requireActivity()).get(TagsViewModel::class.java)
-
-    setStartTime(Time(0, 0))
-    setEndTime(Time(0, 0))
-
+    val addButton: Button = root.findViewById(R.id.eventAddAddButton)
+    val untracked: RadioButton = root.findViewById(R.id.untracked)
+    val tracked: RadioButton = root.findViewById(R.id.tracked)
+    val logged: RadioButton = root.findViewById(R.id.logged)
     val spinner: Spinner = root.findViewById(R.id.select_Tag)
-    untracked.setOnClickListener{
-      spinner.visibility = GONE
-    }
-    tracked.setOnClickListener{
-      spinner.visibility = VISIBLE
-    }
-    logged.setOnClickListener{
-      spinner.visibility = VISIBLE
+    val spinnerLabel: TextView = root.findViewById(R.id.select_Tag_label)
+
+    viewModel = ViewModelProvider(this)[EventAddViewModel::class.java]
+    templateAddViewModel = ViewModelProvider(requireActivity())[TemplateAddViewModel::class.java]
+    homeViewModel = ViewModelProvider(requireActivity())[HomeViewModel::class.java]
+    tagsViewModel = ViewModelProvider(requireActivity())[TagsViewModel::class.java]
+
+    // Sensible default: the next full hour, one hour long (was 00:00 – 00:00)
+    if (savedInstanceState == null) {
+      val start = (Time.now().h + 1).coerceAtMost(23)
+      setStartTime(Time(start, 0))
+      setEndTime(if (start < 23) Time(start + 1, 0) else Time(23, 59))
+    } else {
+      setStartTime(viewModel.startTime); setEndTime(viewModel.endTime)
     }
 
-    // Change to name (id hidden)
-    val tagNames: MutableList<String> = mutableListOf()
-    val tagIds: MutableList<Int> = mutableListOf()
+    // Tag picker only matters for tracked/logged events
+    fun showTag(show: Boolean) {
+      spinner.visibility = if (show) VISIBLE else GONE
+      spinnerLabel.visibility = spinner.visibility
+    }
+    untracked.setOnClickListener { showTag(false) }
+    tracked.setOnClickListener { showTag(true) }
+    logged.setOnClickListener { showTag(true) }
+
+    val tagNames = mutableListOf<String>()
+    val tagIds = mutableListOf<Int>()
     tagsViewModel.tags.forEachIndexed { index, tag ->
-      if (tag.isActive) {
-        tagNames.add(tag.name)
-        tagIds.add(index)
-      }
+      if (tag.isActive) { tagNames.add(tag.name); tagIds.add(index) }
     }
-
-    val array: Array<String> = tagNames.toTypedArray()
-    val adapter = ArrayAdapter<String>(
-      activity?.applicationContext!!,R.layout.spinner_main, array
-    )
-    adapter.setDropDownViewResource(R.layout.spinner_item);
+    val adapter = ArrayAdapter(requireContext(), R.layout.spinner_main, tagNames)
+    adapter.setDropDownViewResource(R.layout.spinner_item)
     spinner.adapter = adapter
 
-    startTimeTextView.setOnClickListener {
-      val timePicker = context?.let {
-        TimePickerDialog(
-          it, R.style.DialogTheme,
-          TimePickerDialog.OnTimeSetListener { _, h, m -> setStartTime(Time(h, m)) },
-          viewModel.startTime.h,
-          viewModel.startTime.m,
-          true
-        )
-      }
-      timePicker?.show()
-      timePicker?.getButton(TimePickerDialog.BUTTON_POSITIVE)!!
-        .setTextColor(ContextCompat.getColor(requireActivity(), R.color.dark_pink))
-      timePicker?.getButton(TimePickerDialog.BUTTON_NEGATIVE)!!
-        .setTextColor(ContextCompat.getColor(requireActivity(), R.color.dark_pink))
-    }
-    endTimeTextView.setOnClickListener {
-      val timePicker = context?.let {
-        TimePickerDialog(
-          it, R.style.DialogTheme,
-          TimePickerDialog.OnTimeSetListener { _, h, m -> setEndTime(Time(h, m)) },
-          viewModel.endTime.h,
-          viewModel.endTime.m,
-          true
-        )
-      }
-      timePicker?.show()
-      timePicker?.getButton(TimePickerDialog.BUTTON_POSITIVE)!!
-        .setTextColor(ContextCompat.getColor(requireActivity(), R.color.dark_pink))
-      timePicker?.getButton(TimePickerDialog.BUTTON_NEGATIVE)!!
-        .setTextColor(ContextCompat.getColor(requireActivity(), R.color.dark_pink))
-    }
+    startTimeButton.setOnClickListener { pickTime("Start time", viewModel.startTime) { setStartTime(it) } }
+    endTimeButton.setOnClickListener { pickTime("End time", viewModel.endTime) { setEndTime(it) } }
+
+    nameEditText.doAfterTextChanged { nameLayout.error = null }
 
     addButton.setOnClickListener {
+      val name = nameEditText.text.toString().trim()
+      if (name.isEmpty()) {
+        nameLayout.error = "Give the event a name"
+        return@setOnClickListener
+      }
       if (viewModel.endTime < viewModel.startTime) {
         Toast.makeText(context, "End time cannot be earlier than start time", Toast.LENGTH_SHORT).show()
-      } else {
-        val eventType = when {
-          untracked.isChecked -> EventType.UNTRACKED
-          tracked.isChecked -> EventType.TRACKED
-          logged.isChecked -> EventType.LOGGED
-          else -> EventType.UNTRACKED // For now
-        }
-        if(!HomeFragment.fromhome)
-           templateAddViewModel.events.value?.add(
-             ScheduledEvent(
-               nameEditText.text.toString(),
-               viewModel.startTime,
-               viewModel.endTime,
-               eventType,
-               tagIds[spinner.selectedItemPosition]
-             )
-           )
-        else
-           homeViewModel.addCustomEvent(
-             ScheduledEvent(
-               nameEditText.text.toString(),
-               viewModel.startTime,
-               viewModel.endTime,
-               eventType,
-               tagIds[spinner.selectedItemPosition]
-             ),
-             HomeFragment.selecteddate
-           )
-        viewModel.startTime = Time(0, 0)
-        viewModel.endTime = Time(0, 0)
-        nameEditText.setText("")
-        if(!HomeFragment.fromhome)
-          findNavController().navigate(R.id.action_eventAddFragment_to_templateAddFragment)
-        else
-          findNavController().navigate(R.id.action_eventAddFragment_to_homeFragment)
+        return@setOnClickListener
       }
+      hideKeyboard()
+      val eventType = when {
+        tracked.isChecked -> EventType.TRACKED
+        logged.isChecked -> EventType.LOGGED
+        else -> EventType.UNTRACKED
+      }
+      val tagId = if (tagIds.isEmpty()) 0 else tagIds[spinner.selectedItemPosition.coerceAtLeast(0)]
+      val event = ScheduledEvent(name, viewModel.startTime, viewModel.endTime, eventType, tagId)
+      if (!HomeFragment.fromhome) templateAddViewModel.events.value?.add(event)
+      else homeViewModel.addCustomEvent(event, HomeFragment.selecteddate)
+
+      viewModel.startTime = Time(0, 0)
+      viewModel.endTime = Time(0, 0)
+      nameEditText.setText("")
+      if (!HomeFragment.fromhome) findNavController().navigate(R.id.action_eventAddFragment_to_templateAddFragment)
+      else findNavController().navigate(R.id.action_eventAddFragment_to_homeFragment)
     }
     return root
   }
 
-  override fun onActivityCreated(savedInstanceState: Bundle?) {
-    super.onActivityCreated(savedInstanceState)
-    // TODO: Use the ViewModel
+  private fun pickTime(title: String, current: Time, onPicked: (Time) -> Unit) {
+    hideKeyboard()
+    val picker = MaterialTimePicker.Builder()
+      .setTitleText(title)
+      .setTimeFormat(if (DateFormat.is24HourFormat(requireContext())) TimeFormat.CLOCK_24H else TimeFormat.CLOCK_12H)
+      .setHour(current.h)
+      .setMinute(current.m)
+      .build()
+    picker.addOnPositiveButtonClickListener { onPicked(Time(picker.hour, picker.minute)) }
+    picker.show(childFragmentManager, "time")
+  }
+
+  private fun hideKeyboard() {
+    val imm = requireContext().getSystemService(InputMethodManager::class.java)
+    imm.hideSoftInputFromWindow(nameEditText.windowToken, 0)
+    nameEditText.clearFocus()
   }
 
   fun setStartTime(t: Time) {
     viewModel.startTime = t
-    startTimeTextView.text = t.toString()
+    startTimeButton.text = t.toString()
   }
 
   fun setEndTime(t: Time) {
     viewModel.endTime = t
-    endTimeTextView.text = t.toString()
+    endTimeButton.text = t.toString()
   }
 }

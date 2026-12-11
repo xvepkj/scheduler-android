@@ -1,102 +1,47 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/frameLayout3"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="#FFFFFF"
+    android:orientation="vertical"
+    android:paddingTop="8dp"
     tools:context=".ui.settings.main.SettingsFragment">
 
-    <Button
-        android:id="@+id/button"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="136dp"
-        android:layout_marginTop="850dp"
-        android:layout_marginEnd="182dp"
-        android:layout_marginBottom="444dp"
-        android:background="#000000"
-        android:text="Active Templates"
-        android:textColor="#FFFFFF"
-        android:visibility="gone"
-        app:backgroundTint="#000000"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
+    <LinearLayout
+        android:id="@+id/settings_notifications"
+        style="@style/SettingsRow">
+        <ImageView style="@style/SettingsRowIcon" android:src="@drawable/ic_schedule" />
+        <LinearLayout style="@style/SettingsRowText">
+            <TextView style="@style/SettingsRowTitle" android:text="Event reminders" />
+            <TextView
+                android:id="@+id/settings_notifications_state"
+                style="@style/SettingsRowSubtitle"
+                tools:text="On · tap to change in Android settings" />
+        </LinearLayout>
+    </LinearLayout>
 
-
-    <Button
-        android:id="@+id/buttonSetAlarms"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginStart="92dp"
-        android:layout_marginTop="41dp"
-        android:layout_marginEnd="191dp"
-        android:background="#000000"
-        android:text="set alarms"
-        android:textColor="#FFFFFF"
-        android:visibility="gone"
-        app:backgroundTint="#000000"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/button" />
-
-    <ImageView
-        android:id="@+id/imageView3"
-        android:layout_width="match_parent"
-        android:layout_height="70dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="20dp"
-        android:src="@drawable/event_shape"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <TextView
-        android:id="@+id/textView2"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="29dp"
-        android:layout_marginBottom="29dp"
-        android:text="About "
-        android:textColor="#302F2F"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="@+id/imageView3"
-        app:layout_constraintStart_toStartOf="@+id/guideline13"
-        app:layout_constraintTop_toTopOf="@+id/imageView3" />
-
-    <ImageView
+    <LinearLayout
         android:id="@+id/imageView4"
-        android:layout_width="match_parent"
-        android:layout_height="70dp"
-        android:layout_marginStart="8dp"
-        android:layout_marginTop="10dp"
-        android:src="@drawable/event_shape"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/imageView3" />
+        style="@style/SettingsRow">
+        <ImageView style="@style/SettingsRowIcon" android:src="@drawable/ic_baseline_touch_app_24" />
+        <LinearLayout style="@style/SettingsRowText">
+            <TextView android:id="@+id/textView23" style="@style/SettingsRowTitle" android:text="Show the tutorial" />
+            <TextView style="@style/SettingsRowSubtitle" android:text="The 4 intro screens again" />
+        </LinearLayout>
+    </LinearLayout>
 
-    <TextView
-        android:id="@+id/textView23"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="29dp"
-        android:layout_marginBottom="29dp"
-        android:text="Tutorial"
-        android:textColor="#302F2F"
-        android:textSize="20sp"
-        app:layout_constraintBottom_toBottomOf="@+id/imageView4"
-        app:layout_constraintStart_toStartOf="@+id/guideline13"
-        app:layout_constraintTop_toTopOf="@+id/imageView4" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline13"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.11"
-        app:layout_constraintStart_toStartOf="parent" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+    <LinearLayout
+        android:id="@+id/imageView3"
+        style="@style/SettingsRow">
+        <ImageView style="@style/SettingsRowIcon" android:src="@drawable/ic_baseline_feedback_24" />
+        <LinearLayout style="@style/SettingsRowText">
+            <TextView android:id="@+id/textView2" style="@style/SettingsRowTitle" android:text="About" />
+            <TextView
+                android:id="@+id/settings_version"
+                style="@style/SettingsRowSubtitle"
+                tools:text="Version 2.0" />
+        </LinearLayout>
+    </LinearLayout>
+</LinearLayout>

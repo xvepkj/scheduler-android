@@ -73,11 +73,11 @@ class TemplateAddFragment : Fragment() {
       val input = binding.templateAddNameField.text.toString()
       for(templateName in templateNames) {
         if (!TemplateFragment.TemplateEdit && input.trim().equals(templateName, ignoreCase = true)) {
-          binding.templateAddNameField.error = "Template Name should be unique"
+          binding.templateAddNameLayout.error = "You already have a template with this name"
           break
         }
         else
-          binding.templateAddNameField.error = null
+          binding.templateAddNameLayout.error = null
       }
     }
     binding.templateAddNameField.isEnabled = !TemplateFragment.TemplateEdit
@@ -92,7 +92,8 @@ class TemplateAddFragment : Fragment() {
     }
 
     binding.templateAddFinish.setOnClickListener {
-      val newTemplate = ScheduleTemplate(binding.templateAddNameField.text.toString())
+      if (!valid(templateNames)) return@setOnClickListener
+      val newTemplate = ScheduleTemplate(binding.templateAddNameField.text.toString().trim())
       for (e in viewModel.events.value!!) newTemplate.add(e)
       templateViewModel.addTemplate(newTemplate)
       viewModel.clear()
@@ -100,7 +101,8 @@ class TemplateAddFragment : Fragment() {
     }
 
     binding.templateEditFinish.setOnClickListener {
-      val newTemplate = ScheduleTemplate(binding.templateAddNameField.text.toString())
+      if (!valid(emptyList())) return@setOnClickListener
+      val newTemplate = ScheduleTemplate(binding.templateAddNameField.text.toString().trim())
       for (e in viewModel.events.value!!) newTemplate.add(e)
       templateViewModel.removeTemplate(templateApplyViewModel.template)
       templateViewModel.addTemplate(newTemplate)
@@ -109,50 +111,40 @@ class TemplateAddFragment : Fragment() {
     }
     return binding.root
   }
-  override fun onActivityCreated(savedInstanceState: Bundle?) {
-    super.onActivityCreated(savedInstanceState)
-    // TODO: Use the ViewModel
+  /** Save only with a unique, non-empty name and at least one event (both were allowed before). */
+  private fun valid(existing: List<String>): Boolean {
+    val name = binding.templateAddNameField.text.toString().trim()
+    when {
+      name.isEmpty() -> { binding.templateAddNameLayout.error = "Give the template a name"; return false }
+      existing.any { it.equals(name, ignoreCase = true) } -> {
+        binding.templateAddNameLayout.error = "You already have a template with this name"; return false
+      }
+      viewModel.events.value.isNullOrEmpty() -> {
+        android.widget.Toast.makeText(context, "Add at least one event", android.widget.Toast.LENGTH_SHORT).show(); return false
+      }
+    }
+    return true
   }
 
-  @SuppressLint("NewApi")
   fun showEvents(events: List<ScheduledEvent>) {
     binding.templateAddEventList.removeAllViews()
+    binding.templateAddEmpty.visibility = if (events.isEmpty()) VISIBLE else GONE
     for (i in events.indices) {
       val event = events[i]
-      val view: View = layoutInflater.inflate(R.layout.event, null)
-      val t = view.findViewById<TextView>(R.id.eventdetails)
-      val starttime = view.findViewById<TextView>(R.id.starttime)
-      val endtime = view.findViewById<TextView>(R.id.endtime)
-      val crossbutton = view.findViewById<ImageButton>(R.id.removeevent)
-      val trackedEventCheckbox = view.findViewById<CheckBox>(R.id.tracked_checkbox)
-      val loggedProgress = view.findViewById<TextView>(R.id.log_progress_text)
-
-      // tag info if tracked/logged
-      val tagColorView = view.findViewById<ImageButton>(R.id.event_tag_color_template)
-      tagColorView.visibility = View.GONE
+      // Same card as the Home screen, without the checkbox/progress (nothing to tick in a template)
+      val view: View = layoutInflater.inflate(R.layout.event_home, binding.templateAddEventList, false)
+      view.findViewById<TextView>(R.id.eventdetails).text = event.name
+      view.findViewById<TextView>(R.id.starttime).text = event.startTime.toString()
+      view.findViewById<TextView>(R.id.endtime).text = event.endTime.toString()
       if (event.eventType != EventType.UNTRACKED) {
-        tagColorView.visibility = View.VISIBLE
         var tag = tagsViewModel.get(event.tagId)
         if (!tag.isActive) tag = tagsViewModel.get(0)
-        tagColorView.setColorFilter(
-          tag.color,
-          PorterDuff.Mode.SRC_ATOP)
+        view.findViewById<View>(R.id.event_tag_color).setBackgroundColor(tag.color)
+        val tagName = view.findViewById<TextView>(R.id.event_tag_name)
+        tagName.text = "· ${tag.name} · " + if (event.eventType == EventType.TRACKED) "tracked" else "logged"
+        tagName.visibility = VISIBLE
       }
-
-      if(event.eventType == EventType.TRACKED){
-        trackedEventCheckbox.visibility = VISIBLE
-        trackedEventCheckbox.isEnabled = false
-      }
-      if(event.eventType == EventType.LOGGED){
-        loggedProgress.text = "0.0"
-        loggedProgress.visibility = VISIBLE
-        loggedProgress.isEnabled = false
-      }
-
-      t.text = event.name
-      starttime.text = event.startTime.toString()
-      endtime.text = event.endTime.toString()
-      crossbutton.setOnClickListener{
+      view.findViewById<android.widget.Button>(R.id.removeevent).setOnClickListener {
         viewModel.events.value?.removeAt(i)
         showEvents(events)
       }

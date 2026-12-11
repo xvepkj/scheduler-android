@@ -1,208 +1,116 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<androidx.coordinatorlayout.widget.CoordinatorLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/frameLayout"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@drawable/custom_background_gradient"
     tools:context=".ui.templates.main.TemplateFragment">
 
-    <ScrollView
+    <androidx.core.widget.NestedScrollView
         android:id="@+id/templateListScrollView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@drawable/template_fragment_window"
-        app:layout_constraintBottom_toTopOf="@+id/guideline8"
-        app:layout_constraintEnd_toStartOf="@+id/guideline4"
-        app:layout_constraintStart_toStartOf="@+id/guideline2"
-        app:layout_constraintTop_toTopOf="@+id/guideline7">
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:clipToPadding="false"
+        android:paddingBottom="96dp">
 
         <LinearLayout
-            android:id="@+id/templateListLinearLayout"
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingLeft="5dp"
-            android:paddingTop="5dp"
-            android:paddingRight="5dp"
-            android:paddingBottom="5dp">
+            android:padding="16dp">
 
-            <androidx.constraintlayout.widget.Guideline
-                android:id="@+id/guideline5"
-                android:layout_width="33dp"
-                android:layout_height="match_parent"
-                android:orientation="horizontal" />
+            <Button
+                android:id="@+id/active_templates"
+                style="?attr/materialButtonTonalStyle"
+                android:layout_width="match_parent"
+                android:layout_height="56dp"
+                android:text="Active templates"
+                app:icon="@drawable/ic_baseline_feedback_24" />
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:text="Your templates"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="?attr/colorPrimary" />
+
+            <com.google.android.material.card.MaterialCardView
+                style="?attr/materialCardViewFilledStyle"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                app:cardBackgroundColor="?attr/colorSurfaceContainer"
+                app:cardCornerRadius="16dp">
+
+                <LinearLayout
+                    android:id="@+id/templateListLinearLayout"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical"
+                    android:paddingTop="6dp"
+                    android:paddingBottom="6dp" />
+            </com.google.android.material.card.MaterialCardView>
+
+            <TextView
+                android:id="@+id/templateDescTitle"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:layout_marginBottom="8dp"
+                android:text="Tap a template to see its events"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="?attr/colorOnSurfaceVariant" />
+
+            <LinearLayout
+                android:id="@+id/templateDescLinearLayout"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical" />
+
+            <LinearLayout
+                android:id="@+id/templateActions"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:orientation="horizontal">
+
+                <Button
+                    android:id="@+id/templateApplyButton"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Apply" />
+
+                <Button
+                    android:id="@+id/templateEditButton"
+                    style="?attr/materialButtonTonalStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="Edit" />
+
+                <Button
+                    android:id="@+id/templateRemoveButton"
+                    style="?attr/materialButtonOutlinedStyle"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:text="Remove"
+                    android:textColor="?attr/colorError" />
+            </LinearLayout>
         </LinearLayout>
-    </ScrollView>
-
-    <ScrollView
-        android:id="@+id/templateDescScrollView"
-        android:layout_width="0dp"
-        android:layout_height="0dp"
-        android:background="@drawable/template_fragment_window"
-        app:layout_constraintBottom_toTopOf="@+id/guideline11"
-        app:layout_constraintEnd_toEndOf="@id/guideline4"
-        app:layout_constraintHorizontal_bias="0.0"
-        app:layout_constraintStart_toStartOf="@id/guideline2"
-        app:layout_constraintTop_toTopOf="@+id/guideline10"
-        app:layout_constraintVertical_bias="0.533">
-
-        <LinearLayout
-            android:id="@+id/templateDescLinearLayout"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingLeft="3dp"
-            android:paddingTop="3dp"
-            android:paddingRight="3dp"
-            android:paddingBottom="3dp" />
-    </ScrollView>
-
-    <Button
-        android:id="@+id/templateAddButton"
-        android:layout_width="wrap_content"
-        android:layout_height="49dp"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="20dp"
-        android:background="@drawable/button_shape"
-        android:paddingLeft="10dp"
-        android:scaleX="0.8"
-        android:scaleY="0.8"
-        android:text="Add"
-        android:textAlignment="center"
-        android:textColor="#FFFFFF"
-        app:backgroundTint="@color/button_color"
-        app:layout_constraintBottom_toTopOf="@+id/templateDescScrollView"
-        app:layout_constraintEnd_toStartOf="@+id/templateApplyButton"
-        app:layout_constraintStart_toStartOf="@+id/templateListScrollView"
-        app:layout_constraintTop_toBottomOf="@+id/templateListScrollView"
-        app:layout_constraintVertical_bias="0.0" />
-
-    <Button
-        android:id="@+id/templateRemoveButton"
-        android:layout_width="100dp"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="20dp"
-        android:background="@drawable/button_shape"
-        android:enabled="false"
-        android:paddingLeft="12dp"
-        android:paddingRight="18dp"
-        android:scaleX="0.8"
-        android:scaleY="0.8"
-        android:text="Remove"
-        android:textColor="#FFFFFF"
-        app:backgroundTint="@color/button_color"
-        app:layout_constraintBottom_toTopOf="@+id/templateDescScrollView"
-        app:layout_constraintEnd_toStartOf="@id/templateEditButton"
-        app:layout_constraintStart_toEndOf="@+id/templateApplyButton"
-        app:layout_constraintTop_toBottomOf="@+id/templateListScrollView"
-        app:layout_constraintVertical_bias="0.0" />
-
-    <Button
-        android:id="@+id/templateApplyButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="20dp"
-        android:background="@drawable/button_shape"
-        android:enabled="false"
-        android:paddingLeft="10dp"
-        android:scaleX="0.8"
-        android:scaleY="0.8"
-        android:text="Apply"
-        android:textColor="#FFFFFF"
-        app:backgroundTint="@color/button_color"
-        app:layout_constraintBottom_toTopOf="@+id/templateDescScrollView"
-        app:layout_constraintEnd_toStartOf="@+id/templateRemoveButton"
-        app:layout_constraintHorizontal_bias="0.529"
-        app:layout_constraintStart_toEndOf="@+id/templateAddButton"
-        app:layout_constraintTop_toBottomOf="@+id/templateListScrollView"
-        app:layout_constraintVertical_bias="0.0" />
-
-    <Button
-        android:id="@+id/templateEditButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="20dp"
-        android:layout_marginBottom="20dp"
-        android:background="@drawable/button_shape"
-        android:enabled="false"
-        android:paddingLeft="10dp"
-        android:scaleX="0.8"
-        android:scaleY="0.8"
-        android:text="EDIT"
-        android:textAlignment="center"
-        android:textColor="#FFFFFF"
-        app:backgroundTint="@color/button_color"
-        app:layout_constraintBottom_toTopOf="@+id/templateDescScrollView"
-        app:layout_constraintEnd_toEndOf="@+id/templateListScrollView"
-        app:layout_constraintHorizontal_bias="1.0"
-        app:layout_constraintStart_toEndOf="@+id/templateRemoveButton"
-        app:layout_constraintTop_toBottomOf="@+id/templateListScrollView"
-        app:layout_constraintVertical_bias="0.0" />
+    </androidx.core.widget.NestedScrollView>
 
     <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
-        android:id="@+id/active_templates"
-        android:layout_width="237dp"
-        android:layout_height="55dp"
-        android:layout_marginBottom="20dp"
-        android:clickable="true"
-        android:text="Active Templates"
-        android:textColor="#FFFFFF"
-        app:backgroundTint="#000000"
-        app:icon="@drawable/ic_baseline_feedback_24"
-        app:iconTint="#FFFFFF"
-        app:layout_constraintBottom_toTopOf="@+id/guideline7"
-        app:layout_constraintStart_toStartOf="@+id/guideline2" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline2"
+        android:id="@+id/templateAddButton"
         android:layout_width="wrap_content"
         android:layout_height="wrap_content"
-        android:orientation="vertical"
-        app:layout_constraintGuide_percent="0.08"
-        app:layout_constraintStart_toStartOf="parent" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline4"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginEnd="822dp"
-        android:orientation="vertical"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintGuide_percent="0.93" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline7"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.16689466"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline8"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.49521205"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline10"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.626539"
-        app:layout_constraintTop_toTopOf="parent" />
-
-    <androidx.constraintlayout.widget.Guideline
-        android:id="@+id/guideline11"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:orientation="horizontal"
-        app:layout_constraintGuide_percent="0.95"
-        app:layout_constraintTop_toTopOf="parent" />
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:layout_gravity="bottom|end"
+        android:layout_margin="16dp"
+        android:text="New template"
+        app:icon="@drawable/ic_add" />
+</androidx.coordinatorlayout.widget.CoordinatorLayout>

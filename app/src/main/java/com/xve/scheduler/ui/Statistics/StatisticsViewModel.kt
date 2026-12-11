@@ -37,6 +37,20 @@ class StatisticsViewModel : ViewModel() {
   }
    */
 
+  /** (done ms, planned ms) for tag [index] over the last [numDays] days (-1 = all time). */
+  fun loadTotals(index: Int, numDays: Int = -1): Pair<Long, Long> {
+    val statList: MutableList<Map<Date, Pair<Long, Long>>> = Paper.book("stats").read("list")
+    val statsMap = statList.getOrNull(index) ?: return Pair(0L, 0L)
+    var done = 0L
+    var total = 0L
+    for (date in statsMap.keys) {
+      if (numDays != -1 && Date.difference(Date.current(), date) >= numDays) continue
+      done += statsMap[date]!!.first
+      total += statsMap[date]!!.second
+    }
+    return Pair(done, total)
+  }
+
   fun loadStatistics(index: Int, numDays: Int = -1): Pair<String,String> {
     val statList: MutableList<Map<Date, Pair<Long, Long>>> = Paper.book("stats").read("list")
     val statsMap: Map<Date, Pair<Long, Long>> = statList[index]

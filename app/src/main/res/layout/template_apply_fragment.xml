@@ -1,238 +1,160 @@
 <?xml version="1.0" encoding="utf-8"?>
-<androidx.constraintlayout.widget.ConstraintLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     xmlns:tools="http://schemas.android.com/tools"
     android:id="@+id/frameLayout6"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="@color/black"
+    android:orientation="vertical"
     tools:context=".ui.templates.add.TemplateApplyFragment">
 
-    <RadioGroup
-        android:id="@+id/radioGroup"
-        android:layout_width="219dp"
-        android:layout_height="98dp"
-        android:layout_marginStart="84dp"
-        android:layout_marginTop="82dp"
-        android:layout_marginEnd="108dp"
-        android:layout_marginBottom="551dp"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent">
+    <androidx.core.widget.NestedScrollView
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1">
 
-        <RadioButton
-            android:id="@+id/templateapplyrepeat"
+        <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:buttonTint="@color/dark_pink"
-            android:checked="true"
-            android:text="Repeat"
-            android:textColor="#FFFFFF"
-            android:textSize="18sp" />
+            android:orientation="vertical"
+            android:padding="16dp">
 
-        <RadioButton
-            android:id="@+id/templateapplycustomselec"
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:layout_marginTop="4dp"
-            android:buttonTint="@color/dark_pink"
-            android:text="Custom Selection"
-            android:textColor="#F6F6F6"
-            android:textSize="18sp" />
-    </RadioGroup>
+            <TextView
+                android:id="@+id/applyTemplateName"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                tools:text="Workday" />
 
-    <View
-        android:id="@+id/divider"
-        android:layout_width="409dp"
-        android:layout_height="5dp"
-        android:layout_marginTop="96dp"
-        android:layout_marginBottom="454dp"
-        android:background="@color/dark_pink"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toTopOf="parent"
-        app:layout_constraintVertical_bias="0.613" />
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="16dp"
+                android:text="When should it apply?"
+                android:textAppearance="?attr/textAppearanceTitleSmall"
+                android:textColor="?attr/colorPrimary" />
 
-    <LinearLayout
-        android:id="@+id/templateapplyrepeatview"
-        android:layout_width="407dp"
-        android:layout_height="510dp"
-        android:layout_marginStart="1dp"
-        android:layout_marginTop="1dp"
-        android:layout_marginEnd="1dp"
-        android:layout_marginBottom="150dp"
-        android:orientation="vertical"
-        android:visibility="visible"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/divider">
-
-        <RadioGroup
-            android:id="@+id/radioGroup2"
-            android:layout_width="240dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="84dp"
-            android:layout_marginTop="80dp">
-
-            <RadioButton
-                android:id="@+id/templateapplyweekly"
+            <RadioGroup
+                android:id="@+id/radioGroup"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:buttonTint="@color/dark_pink"
-                android:text="Weekly"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp" />
+                android:checkedButton="@id/templateapplyrepeat">
 
-            <RadioButton
-                android:id="@+id/templateapplymonthly"
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/templateapplyrepeat"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Repeat on a pattern" />
+
+                <com.google.android.material.radiobutton.MaterialRadioButton
+                    android:id="@+id/templateapplycustomselec"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="Only on dates I pick" />
+            </RadioGroup>
+
+            <com.google.android.material.divider.MaterialDivider
+                android:id="@+id/divider"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:buttonTint="@color/dark_pink"
-                android:text="Monthly"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp" />
-
-            <RadioButton
-                android:id="@+id/templateapplyfrequency"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:buttonTint="@color/dark_pink"
-                android:text="Frequency"
-                android:textColor="#FFFFFF"
-                android:textSize="18sp" />
-
-        </RadioGroup>
-
-        <include
-            android:id="@+id/datepickerlayout"
-            layout="@layout/monthdatepicker"
-            android:layout_width="409dp"
-            android:layout_height="175dp"
-            android:layout_marginTop="25dp"
-            android:visibility="gone"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintHorizontal_bias="0.454"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent"
-            app:layout_constraintVertical_bias="0.472" />
-
-        <EditText
-            android:id="@+id/enterfrequency"
-            android:layout_width="160dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="114dp"
-            android:layout_marginTop="50dp"
-            android:backgroundTint="@color/lightest_pink"
-            android:ems="10"
-            android:hint="Frequency"
-            android:inputType="textPersonName"
-            android:textColor="#FFFFFF"
-            android:textColorHint="#767575"
-            android:textCursorDrawable="@drawable/color_cursor"
-            android:visibility="gone" />
-
-        <ca.antonious.materialdaypicker.MaterialDayPicker
-            android:id="@+id/day_picker"
-            android:layout_width="283dp"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="64dp"
-            android:layout_marginTop="50dp"
-            android:visibility="gone" />
-
-    </LinearLayout>
-
-    <androidx.constraintlayout.widget.ConstraintLayout
-        android:id="@+id/templatecustomview"
-        android:layout_width="407dp"
-        android:layout_height="510dp"
-        android:layout_marginStart="1dp"
-        android:layout_marginTop="1dp"
-        android:layout_marginEnd="1dp"
-        android:layout_marginBottom="150dp"
-        android:visibility="gone"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/divider">
-
-
-        <ScrollView
-            android:id="@+id/scrollView2"
-            android:layout_width="261dp"
-            android:layout_height="346dp"
-            android:layout_marginStart="15dp"
-            android:layout_marginTop="93dp"
-            android:layout_marginEnd="131dp"
-            android:layout_marginBottom="71dp"
-            android:background="@color/light_pink"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toStartOf="parent"
-            app:layout_constraintTop_toTopOf="parent">
-
-            <LinearLayout
-                android:id="@+id/applyCustomDatesList"
-                android:layout_width="match_parent"
-                android:layout_height="match_parent"
-                android:layout_marginStart="8dp"
                 android:layout_marginTop="8dp"
-                android:orientation="vertical" />
-        </ScrollView>
+                android:layout_marginBottom="8dp" />
 
-        <Button
-            android:id="@+id/applyCustomAddDate"
-            android:layout_width="wrap_content"
-            android:layout_height="wrap_content"
-            android:layout_marginStart="13dp"
-            android:layout_marginTop="87dp"
-            android:layout_marginEnd="25dp"
-            android:layout_marginBottom="375dp"
-            android:text="Add date"
-            app:backgroundTint="@color/dark_pink"
-            app:layout_constraintBottom_toBottomOf="parent"
-            app:layout_constraintEnd_toEndOf="parent"
-            app:layout_constraintStart_toEndOf="@+id/scrollView2"
-            app:layout_constraintTop_toTopOf="parent" />
+            <!-- Repeat options -->
+            <LinearLayout
+                android:id="@+id/templateapplyrepeatview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical">
 
-    </androidx.constraintlayout.widget.ConstraintLayout>
+                <RadioGroup
+                    android:id="@+id/radioGroup2"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content">
+
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/templateapplyweekly"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Weekly · on chosen weekdays" />
+
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/templateapplymonthly"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Monthly · on chosen dates" />
+
+                    <com.google.android.material.radiobutton.MaterialRadioButton
+                        android:id="@+id/templateapplyfrequency"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:text="Every few days" />
+                </RadioGroup>
+
+                <ca.antonious.materialdaypicker.MaterialDayPicker
+                    android:id="@+id/day_picker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone" />
+
+                <include
+                    android:id="@+id/datepickerlayout"
+                    layout="@layout/monthdatepicker"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:visibility="gone" />
+
+                <com.google.android.material.textfield.TextInputLayout
+                    android:id="@+id/enterfrequencyLayout"
+                    style="?attr/textInputOutlinedStyle"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:hint="Every how many days?"
+                    android:visibility="gone"
+                    app:helperText="1 = every day, 2 = every other day…">
+
+                    <com.google.android.material.textfield.TextInputEditText
+                        android:id="@+id/enterfrequency"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:inputType="number"
+                        android:maxLength="3" />
+                </com.google.android.material.textfield.TextInputLayout>
+            </LinearLayout>
+
+            <!-- Custom dates -->
+            <LinearLayout
+                android:id="@+id/templatecustomview"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <LinearLayout
+                    android:id="@+id/applyCustomDatesList"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+
+                <Button
+                    android:id="@+id/applyCustomAddDate"
+                    style="?attr/materialButtonTonalStyle"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="Add date"
+                    app:icon="@drawable/ic_add" />
+            </LinearLayout>
+        </LinearLayout>
+    </androidx.core.widget.NestedScrollView>
 
     <Button
-        android:id="@+id/button4"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="410dp"
-        android:gravity="bottom"
-        android:paddingLeft="18dp"
-        android:paddingBottom="8dp"
-        android:text="CROSS"
-        android:visibility="gone"
-        app:backgroundTint="@color/dark_pink"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toStartOf="@+id/applyTemplateButton"
-        app:layout_constraintStart_toStartOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/divider" />
-
-    <com.google.android.material.floatingactionbutton.ExtendedFloatingActionButton
         android:id="@+id/applyTemplateButton"
-        android:layout_width="wrap_content"
-        android:layout_height="wrap_content"
-        android:layout_marginTop="410dp"
-        android:layout_marginEnd="30dp"
-        android:layout_marginBottom="30dp"
-        android:gravity="bottom"
-        android:paddingLeft="25dp"
-        android:paddingBottom="15dp"
-        android:text="Apply"
-        app:backgroundTint="@color/dark_pink"
-        app:icon="@drawable/ic_baseline_touch_app_24"
-        app:layout_constraintBottom_toBottomOf="parent"
-        app:layout_constraintEnd_toEndOf="parent"
-        app:layout_constraintTop_toBottomOf="@+id/divider" />
-
-</androidx.constraintlayout.widget.ConstraintLayout>
+        android:layout_width="match_parent"
+        android:layout_height="56dp"
+        android:layout_margin="16dp"
+        android:text="Apply template" />
+</LinearLayout>

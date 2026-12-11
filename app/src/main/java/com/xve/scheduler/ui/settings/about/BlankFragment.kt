@@ -36,8 +36,9 @@ class BlankFragment : Fragment() {
         inflater: LayoutInflater, container: ViewGroup?,
         savedInstanceState: Bundle?
     ): View? {
-        // Inflate the layout for this fragment
-        return inflater.inflate(R.layout.about, container, false)
+        val root = inflater.inflate(R.layout.about, container, false)
+        root.findViewById<android.widget.TextView>(R.id.textView13).text = "Version ${com.xve.scheduler.BuildConfig.VERSION_NAME}"
+        return root
     }
 
     companion object {
